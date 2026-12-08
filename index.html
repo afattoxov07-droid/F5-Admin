@@ -12,22 +12,25 @@
   <style>
     body {
       font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
-      background: #040711;
+      background: #03060f;
       color: #f1f5f9;
       background-image: radial-gradient(ellipse 75% 40% at 50% -10%, rgba(56, 189, 248, 0.14), transparent);
     }
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .panel {
-      background: rgba(12, 19, 36, 0.85);
+      background: rgba(11, 18, 36, 0.86);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: 18px;
       box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
     }
   </style>
 </head>
 <body class="min-h-screen antialiased">
+
+  <!-- Jonli bildirishnomalar -->
+  <div id="adminToastStack" class="fixed top-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
     <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-800/80">
@@ -36,7 +39,7 @@
           <span class="bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black text-sm">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Studio Control</span>
+        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Realtime Studio ERP</span>
       </div>
       <div class="flex items-center gap-3">
         <a href="index.html" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">Asosiy sayt ↗</a>
@@ -91,11 +94,11 @@
         <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Telegram Bot</button>
       </div>
 
-      <!-- TAB 1: PROJECTS (Loyiha yuklash) -->
+      <!-- TAB 1: PROJECTS -->
       <div id="projectsTab" class="tab-content space-y-6">
         <div class="panel p-6 sm:p-7">
           <h2 id="formTitle" class="text-lg font-bold text-white mb-1">Yangi loyiha yuklash</h2>
-          <p class="text-xs text-slate-400 mb-5">Yuklangan loyiha asosiy saytning Portfolio bo‘limida avtomatik aks etadi.</p>
+          <p class="text-xs text-slate-400 mb-5">Yuklangan yoki tahrirlangan loyiha asosiy saytning Portfolio bo‘limida darhol yangilanadi.</p>
           <form id="projectForm" class="space-y-4">
             <input id="editId" type="hidden">
             <div class="grid sm:grid-cols-2 gap-4">
@@ -112,7 +115,7 @@
             </label>
             <div class="flex gap-3 pt-1">
               <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Loyihani yuklash</button>
-              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-xs">Bekor qilish</button>
+              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Bekor qilish</button>
             </div>
             <p id="formMsg" class="text-xs text-sky-400"></p>
           </form>
@@ -127,7 +130,7 @@
       <div id="ordersTab" class="tab-content hidden space-y-4">
         <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-1">Buyurtmalar va moliyaviy hisob-kitob</h2>
-          <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($) va kassaga tushgan summani kiriting.</p>
+          <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($), kassaga tushgan summa, holat va mijozga tayyor javob matni.</p>
           <div id="ordersBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
@@ -228,6 +231,36 @@
     }[c]));
 
     let totalPaidPool = 0;
+    let adminProjectsCache = [];
+    let realtimeInitialized = false;
+
+    function pushAdminAlert(title, detail) {
+      const stack = $("adminToastStack");
+      const el = document.createElement("div");
+      el.className = "pointer-events-auto panel p-4 border border-sky-400/35 text-xs space-y-1 shadow-2xl";
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sky-300">🔔 ${esc(title)}</span>
+          <button type="button" onclick="this.closest('div.pointer-events-auto').remove()" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-slate-200">${esc(detail)}</p>
+      `;
+      stack.prepend(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 7000);
+
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch {}
+    }
 
     async function checkSession() {
       const { data } = await db.auth.getSession();
@@ -235,7 +268,13 @@
       $("loginView").classList.toggle("hidden", ok);
       $("dashView").classList.toggle("hidden", !ok);
       $("logoutBtn").classList.toggle("hidden", !ok);
-      if (ok) refreshAll();
+      if (ok) {
+        await refreshAll();
+        if (!realtimeInitialized) {
+          realtimeInitialized = true;
+          initRealtimeAdmin();
+        }
+      }
     }
 
     $("loginForm").addEventListener("submit", async e => {
@@ -258,6 +297,12 @@
         $(btn.dataset.tab).classList.remove("hidden");
       };
     });
+
+    window.copyOrderTemplate = function(code, name, service) {
+      const text = `Assalomu alaykum, ${name}! "${service}" bo‘yicha arizangiz qabul qilindi. Kuzatuv kodingiz: ${code}. Jarayonni saytdan kuzatishingiz mumkin.`;
+      navigator.clipboard?.writeText(text);
+      pushAdminAlert("Javob nusxalandi", `${code} uchun tayyor xabar buferga olindi.`);
+    };
 
     // Orders, Finance & Gmail Clients
     async function loadOrdersList() {
@@ -328,6 +373,7 @@
             <input type="number" min="0" placeholder="Narx ($)" value="${Number(o.total_amount || 0)}" data-tot="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" title="Kelishilgan summa ($)">
             <input type="number" min="0" placeholder="To'landi ($)" value="${Number(o.paid_amount || 0)}" data-paid="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400" title="To'langan summa ($)">
             <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold transition">Saqlash</button>
+            <button onclick="copyOrderTemplate('${esc(o.tracking_code || "F5")}', '${esc(o.name)}', '${esc(o.service)}')" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500 hover:text-white text-xs font-semibold transition">Matn nusxalash</button>
             <button data-done="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Jarayonda</button>
             <button data-del-ord="${esc(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">✕</button>
           </div>
@@ -476,7 +522,31 @@
       });
     }
 
-    // Projects (Loyiha yuklash)
+    // Projects (Yuklash + Tahrirlash + O'chirish)
+    window.startEditProject = function(id) {
+      const p = adminProjectsCache.find(item => String(item.id) === String(id));
+      if (!p) return;
+      $("editId").value = p.id;
+      $("title").value = p.title || "";
+      $("tech").value = p.tech || "";
+      $("description").value = p.description || "";
+      $("url").value = p.url || "";
+      $("published").checked = !!p.published;
+      $("formTitle").textContent = "Loyihani tahrirlash";
+      $("saveBtn").textContent = "O‘zgarishlarni saqlash";
+      $("cancelBtn").classList.remove("hidden");
+      $("projectForm").scrollIntoView({ behavior: "smooth" });
+    };
+
+    $("cancelBtn").onclick = () => {
+      $("projectForm").reset();
+      $("editId").value = "";
+      $("formTitle").textContent = "Yangi loyiha yuklash";
+      $("saveBtn").textContent = "Loyihani yuklash";
+      $("cancelBtn").classList.add("hidden");
+      $("formMsg").textContent = "";
+    };
+
     $("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
       $("saveBtn").disabled = true;
@@ -503,9 +573,8 @@
         if (imageUrl) payload.image_url = imageUrl;
         const res = editId ? await db.from("projects").update(payload).eq("id", id) : await db.from("projects").insert({ ...payload, id });
         if (res.error) throw res.error;
-        $("formMsg").textContent = "Loyiha muvaffaqiyatli yuklandi!";
-        $("projectForm").reset();
-        $("editId").value = "";
+        $("formMsg").textContent = editId ? "Loyiha yangilandi!" : "Loyiha muvaffaqiyatli yuklandi!";
+        $("cancelBtn").click();
         loadProjectsList();
       } catch (err) {
         $("formMsg").textContent = "Xatolik: " + err.message;
@@ -517,13 +586,13 @@
     async function loadProjectsList() {
       const box = $("listBox");
       const { data } = await db.from("projects").select("*").order("created_at", { ascending: false });
-      const list = data || [];
-      if (!list.length) {
+      adminProjectsCache = data || [];
+      if (!adminProjectsCache.length) {
         box.innerHTML = `<p class="py-4 text-xs text-slate-400">Hozircha loyiha yuklanmagan.</p>`;
         return;
       }
-      box.innerHTML = list.map(p => `
-        <div class="py-3 flex items-center justify-between gap-3">
+      box.innerHTML = adminProjectsCache.map(p => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" class="w-14 h-10 rounded-lg object-cover bg-slate-800">` : ""}
             <div>
@@ -531,7 +600,10 @@
               <span class="text-xs text-slate-400 ml-2">${esc(p.tech || "")}</span>
             </div>
           </div>
-          <button data-del-p="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
+          <div class="flex gap-2">
+            <button onclick="startEditProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-400 hover:text-slate-950 text-xs font-semibold transition">Tahrirlash</button>
+            <button data-del-p="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
+          </div>
         </div>
       `).join("");
       box.querySelectorAll("[data-del-p]").forEach(b => {
@@ -581,6 +653,28 @@
       });
       $("settingsMsg").textContent = error ? "Xatolik: " + error.message : "Telegram bot sozlamalari saqlandi!";
     };
+
+    function initRealtimeAdmin() {
+      db.channel("f5-admin-live")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
+          loadOrdersList();
+          pushAdminAlert("Yangi buyurtma tushdi!", `${payload.new?.name || "Mijoz"} (${payload.new?.tracking_code || ""}) — ${payload.new?.service || ""}`);
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
+          loadOrdersList();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
+          loadTasksList();
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
+          loadReviewsList();
+          pushAdminAlert("Yangi sharh keldi", `${payload.new?.client_name || "Mijoz"} fikr qoldirdi.`);
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => {
+          loadProjectsList();
+        })
+        .subscribe();
+    }
 
     async function refreshAll() {
       await loadOrdersList();
