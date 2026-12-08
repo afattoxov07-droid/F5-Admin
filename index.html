@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>F5 Admin — Boshqaruv Tizimi</title>
+  <title>F5 Admin — Global Boshqaruv Paneli</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050914; color: #f1f5f9; }
@@ -14,14 +15,14 @@
 <body class="min-h-screen antialiased">
 
   <div class="max-w-5xl mx-auto px-4 py-8">
-    <!-- Top Bar -->
+    <!-- Top Header -->
     <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-800">
       <div class="flex items-center gap-3">
         <a href="index.html" class="text-xl font-extrabold text-white flex items-center gap-2">
           <span class="bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full font-bold">Studio CRM</span>
+        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full font-bold">Global Cloud</span>
       </div>
       <div class="flex items-center gap-3">
         <a href="index.html" target="_blank" class="text-xs font-medium text-slate-300 hover:text-sky-400 transition">Saytni ko‘rish ↗</a>
@@ -33,18 +34,18 @@
     <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-12 shadow-2xl">
       <p class="text-[11px] font-bold tracking-widest uppercase text-sky-400 mb-1">F5 DIGITAL STUDIO</p>
       <h1 class="text-2xl font-extrabold text-white mb-2">Admin panelga kirish</h1>
-      <p class="text-xs text-slate-400 mb-6">Loyihalar, tariflar va buyurtmalarni boshqarish uchun kiring.</p>
+      <p class="text-xs text-slate-400 mb-6">Supabase Authentication orqali yaratilgan email va parolingiz bilan kiring.</p>
 
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
-          <input id="email" type="email" required placeholder="admin@f5.local" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+          <input id="email" type="email" required placeholder="admin@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Parol</label>
           <input id="password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
+        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
           Kirish
         </button>
         <p id="loginMsg" class="text-xs text-center min-h-[18px] text-rose-400"></p>
@@ -60,7 +61,7 @@
           <p id="statTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
         </div>
         <div class="panel p-4">
-          <p class="text-xs text-slate-400">Saytda faol</p>
+          <p class="text-xs text-slate-400">Saytda ko‘rinadi</p>
           <p id="statPub" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
         </div>
         <div class="panel p-4">
@@ -73,12 +74,11 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
+      <!-- Tabs -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
         <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Loyihalar</button>
         <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Buyurtmalar</button>
         <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Tariflar</button>
-        <button data-tab="backupTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Zaxira nusxa (JSON)</button>
       </div>
 
       <!-- TAB 1: PROJECTS -->
@@ -88,28 +88,20 @@
           <form id="projectForm" class="space-y-4">
             <input id="editId" type="hidden">
 
-            <div class="grid sm:grid-cols-3 gap-4">
+            <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha nomi *</label>
                 <input id="title" required maxlength="90" placeholder="Masalan: TezVodil" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Kategoriya</label>
-                <select id="category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
-                  <option value="Veb-sayt">Veb-sayt</option>
-                  <option value="Admin / CRM">Admin / CRM</option>
-                  <option value="Telegram Bot">Telegram Bot</option>
-                </select>
-              </div>
-              <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Texnologiyalar (vergul bilan)</label>
-                <input id="tech" placeholder="HTML, Tailwind, JS" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                <input id="tech" placeholder="HTML, Tailwind, Supabase" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1.5">Tavsif</label>
-              <textarea id="description" rows="2" placeholder="Loyiha haqida qisqacha ma’lumot..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+              <textarea id="description" rows="2" placeholder="Loyiha nima vazifa bajaradi?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
@@ -118,18 +110,18 @@
                 <input id="url" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Rasm (avtomatik siqiladi)</label>
-                <input id="image" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Rasm (PNG, JPG, WEBP · max 5 MB)</label>
+                <input id="image" type="file" accept="image/png,image/jpeg,image/webp" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
               </div>
             </div>
 
             <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
               <input id="published" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500">
-              <span class="text-xs font-medium text-slate-200">Asosiy saytda ko‘rsatish</span>
+              <span class="text-xs font-medium text-slate-200">Saytda barchaga ko‘rsatish (Published)</span>
             </label>
 
             <div class="flex items-center gap-3 pt-2">
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
+              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
                 Saqlash
               </button>
               <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm hover:bg-slate-700 transition">
@@ -141,70 +133,47 @@
         </div>
 
         <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-4">Joylangan loyihalar</h2>
-          <div id="listBox" class="divide-y divide-slate-800"></div>
+          <h2 class="text-lg font-bold text-white mb-4">Bulutdagi barcha loyihalar</h2>
+          <div id="listBox" class="divide-y divide-slate-800">
+            <p class="py-6 text-center text-xs text-slate-400">Yuklanmoqda…</p>
+          </div>
         </div>
       </div>
 
       <!-- TAB 2: ORDERS -->
       <div id="ordersTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-white">Saytdan kelgan buyurtmalar</h2>
-            <button id="clearOrdersBtn" class="text-xs text-rose-400 hover:underline">Barchasini tozalash</button>
+          <h2 class="text-lg font-bold text-white mb-4">Saytdan kelgan buyurtmalar</h2>
+          <div id="ordersBox" class="divide-y divide-slate-800">
+            <p class="py-6 text-center text-xs text-slate-400">Yuklanmoqda…</p>
           </div>
-          <div id="ordersBox" class="divide-y divide-slate-800"></div>
         </div>
       </div>
 
-      <!-- TAB 3: PRICING PLANS -->
+      <!-- TAB 3: PLANS -->
       <div id="plansTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7 space-y-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-lg font-bold text-white">Tariflar va narxlar</h2>
-              <p class="text-xs text-slate-400">O‘zgarishlar saytning "Tariflar" bo‘limida darhol ko‘rinadi.</p>
-            </div>
-            <button id="resetPlansBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Standartga qaytarish</button>
+          <div>
+            <h2 class="text-lg font-bold text-white">Tariflar va narxlar</h2>
+            <p class="text-xs text-slate-400">Saqlangan tariflar dunyo bo‘ylab barcha foydalanuvchilarga ko‘rinadi.</p>
           </div>
           <div id="plansEditor" class="grid md:grid-cols-3 gap-4"></div>
-          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Tariflarni saqlash</button>
+          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Tariflarni bazaga saqlash</button>
           <p id="plansMsg" class="text-xs text-emerald-400"></p>
-        </div>
-      </div>
-
-      <!-- TAB 4: BACKUP -->
-      <div id="backupTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 space-y-4">
-          <h2 class="text-lg font-bold text-white">Ma’lumotlarni eksport / import qilish</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Brauzer keshini tozalaganda ma’lumotlar o‘chib ketmasligi yoki boshqa kompyuterga ko‘chirish uchun zaxira faylini yuklab oling.
-          </p>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button id="exportBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">JSON fayl yuklab olish (Export)</button>
-            <label class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs cursor-pointer">
-              JSON fayldan tiklash (Import)
-              <input id="importInput" type="file" accept=".json" class="hidden">
-            </label>
-          </div>
-          <p id="backupMsg" class="text-xs text-sky-400"></p>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    const ADMIN_EMAIL = "admin@f5.local";
-    const ADMIN_PASS = "f5admin123";
-    const AUTH_KEY = "f5_admin_auth_v2";
-    const PROJECTS_KEY = "f5_studio_projects_v2";
-    const ORDERS_KEY = "f5_studio_orders_v2";
-    const PLANS_KEY = "f5_studio_plans_v2";
+    const SUPABASE_URL = "https://jwioohfplhihitkaqzgb.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_CfVaN6Idv45rDK_QlrhH6g_BikWaRd8";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const DEFAULT_PLANS = [
-      { id: "p1", name: "Start", price: "800 000 so‘m", desc: "Tezkor landing page va tashrif qog‘ozi saytlar uchun", features: ["Zamonaviy 1 sahifali dizayn", "Mobil qurilmalarga moslashuv", "Telegramga ariza yuborish", "3 kunda tayyor"], popular: false },
-      { id: "p2", name: "Biznes", price: "1 800 000 so‘m", desc: "To‘liq boshqaruv panelli kompaniya yoki katalog sayti", features: ["Ko‘p sahifali sayt + Admin panel", "Mahsulot va loyihalar boshqaruvi", "SEO va tezkor yuklanish", "7 kunda tayyor"], popular: true },
-      { id: "p3", name: "Pro Tizim", price: "3 500 000 so‘m+", desc: "Onlayn do‘kon, CRM yoki Telegram Web App ekotizimi", features: ["Maxsus CRM va rollar tizimi", "Telegram Bot + To‘lov integratsiya", "Ma’lumotlar bazasi va analitika", "1 oy bepul texnik yordam"], popular: false }
+      { id: "p1", name: "Start", price: "$70 / 850 000 so‘m", description: "Tezkor landing page va tashrif qog‘ozi saytlar uchun", features: ["Zamonaviy 1 sahifali dizayn", "Mobil qurilmalarga moslashuv", "100+ tillarga tarjima tizimi", "3 kunda tayyor"], popular: false, sort_order: 1 },
+      { id: "p2", name: "Biznes", price: "$150 / 1 800 000 so‘m", description: "To‘liq boshqaruv panelli kompaniya yoki katalog sayti", features: ["Ko‘p sahifali sayt + Admin panel", "Global bulutli ma’lumotlar bazasi", "SEO va tezkor yuklanish", "7 kunda tayyor"], popular: true, sort_order: 2 },
+      { id: "p3", name: "Pro Tizim", price: "$300+ / 3 500 000 so‘m+", description: "Onlayn do‘kon, CRM yoki Telegram Web App ekotizimi", features: ["Maxsus CRM va rollar tizimi", "Telegram Bot + To‘lov integratsiya", "Real-vaqt analitika va hisobotlar", "1 oy bepul texnik yordam"], popular: false, sort_order: 3 }
     ];
 
     const $ = id => document.getElementById(id);
@@ -212,36 +181,37 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
-    const getProjects = () => JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
-    const saveProjects = arr => localStorage.setItem(PROJECTS_KEY, JSON.stringify(arr));
-    const getOrders = () => JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-    const saveOrders = arr => localStorage.setItem(ORDERS_KEY, JSON.stringify(arr));
-
-    function syncAuth() {
-      const ok = sessionStorage.getItem(AUTH_KEY) === "1";
+    async function checkSession() {
+      const { data } = await db.auth.getSession();
+      const ok = !!data.session;
       $("loginView").classList.toggle("hidden", ok);
       $("dashView").classList.toggle("hidden", !ok);
       $("logoutBtn").classList.toggle("hidden", !ok);
       if (ok) refreshAll();
     }
 
-    $("loginForm").addEventListener("submit", e => {
+    $("loginForm").addEventListener("submit", async e => {
       e.preventDefault();
-      if ($("email").value.trim() === ADMIN_EMAIL && $("password").value === ADMIN_PASS) {
-        sessionStorage.setItem(AUTH_KEY, "1");
-        $("loginMsg").textContent = "";
-        syncAuth();
-      } else {
-        $("loginMsg").textContent = "Email yoki parol noto‘g‘ri.";
+      $("loginBtn").disabled = true;
+      $("loginMsg").textContent = "Tekshirilmoqda…";
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      $("loginBtn").disabled = false;
+      if (error) {
+        $("loginMsg").textContent = "Xato: Email yoki parol noto‘g‘ri.";
+        return;
       }
+      $("loginMsg").textContent = "";
+      checkSession();
     });
 
-    $("logoutBtn").onclick = () => {
-      sessionStorage.removeItem(AUTH_KEY);
-      syncAuth();
+    $("logoutBtn").onclick = async () => {
+      await db.auth.signOut();
+      checkSession();
     };
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white");
@@ -251,92 +221,79 @@
       };
     });
 
-    // Image Compressor
-    function compressImage(file, maxWidth = 900, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const scale = Math.min(1, maxWidth / img.width);
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = () => reject(new Error("Rasmni qayta ishlab bo‘lmadi."));
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => reject(new Error("Faylni o‘qishda xatolik."));
-        reader.readAsDataURL(file);
-      });
-    }
-
     $("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
-      $("formMsg").textContent = "Saqlanmoqda…";
-      try {
-        const items = getProjects();
-        const editId = $("editId").value;
-        const existing = editId ? items.find(x => x.id === editId) : null;
-        let imageData = existing ? (existing.image || "") : "";
+      const btn = $("saveBtn");
+      btn.disabled = true;
+      $("formMsg").textContent = "Bulutga saqlanmoqda…";
 
+      try {
+        let imageUrl = null;
         const file = $("image").files[0];
+        const editId = $("editId").value;
+        const id = editId || crypto.randomUUID();
+
         if (file) {
-          if (!file.type.startsWith("image/")) throw new Error("Faqat rasm faylini tanlang.");
-          imageData = await compressImage(file);
+          if (!file.type.startsWith("image/")) throw new Error("Faqat rasm fayli yuklang.");
+          if (file.size > 5 * 1024 * 1024) throw new Error("Rasm hajmi 5 MB dan oshmasin.");
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const path = `${id}/${Date.now()}.${ext}`;
+          const up = await db.storage.from("project-images").upload(path, file, { upsert: true });
+          if (up.error) throw up.error;
+          imageUrl = db.storage.from("project-images").getPublicUrl(path).data.publicUrl;
         }
 
-        const record = {
-          id: editId || crypto.randomUUID(),
+        const payload = {
           title: $("title").value.trim(),
-          category: $("category").value,
-          tech: $("tech").value.trim(),
           description: $("description").value.trim(),
-          url: $("url").value.trim(),
-          image: imageData,
+          tech: $("tech").value.trim(),
+          url: $("url").value.trim() || null,
           published: $("published").checked
         };
+        if (imageUrl) payload.image_url = imageUrl;
 
-        if (editId) {
-          const idx = items.findIndex(x => x.id === editId);
-          if (idx >= 0) items[idx] = record; else items.unshift(record);
-        } else {
-          items.unshift(record);
-        }
+        const res = editId
+          ? await db.from("projects").update(payload).eq("id", id)
+          : await db.from("projects").insert({ ...payload, id });
 
-        saveProjects(items);
-        $("formMsg").textContent = "Loyiha saqlandi!";
+        if (res.error) throw res.error;
+
+        $("formMsg").textContent = "Muvaffaqiyatli saqlandi! Endi butun dunyoga ko‘rinadi.";
         resetForm();
-        refreshAll();
+        await loadProjectsList();
       } catch (err) {
-        $("formMsg").textContent = "Xatolik: " + (err.message || "Xotira to‘lgan bo‘lishi mumkin.");
+        $("formMsg").textContent = "Xatolik: " + (err.message || "Qayta urinib ko‘ring.");
+      } finally {
+        btn.disabled = false;
       }
     });
 
-    function renderProjectsList() {
-      const items = getProjects();
-      $("statTotal").textContent = items.length;
-      $("statPub").textContent = items.filter(x => x.published).length;
+    async function loadProjectsList() {
+      const box = $("listBox");
+      const { data, error } = await db.from("projects").select("*").order("created_at", { ascending: false });
+      if (error) {
+        box.innerHTML = `<p class="py-4 text-xs text-rose-400">Xatolik: ${esc(error.message)}</p>`;
+        return;
+      }
+      const list = data || [];
+      $("statTotal").textContent = list.length;
+      $("statPub").textContent = list.filter(x => x.published).length;
 
-      if (!items.length) {
-        $("listBox").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha loyiha qo‘shilmagan.</p>`;
+      if (!list.length) {
+        box.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha loyiha qo‘shilmagan.</p>`;
         return;
       }
 
-      $("listBox").innerHTML = items.map(p => `
+      box.innerHTML = list.map(p => `
         <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            ${p.image
-              ? `<img src="${esc(p.image)}" alt="" class="w-16 h-12 rounded-lg object-cover bg-slate-800 shrink-0">`
+            ${p.image_url
+              ? `<img src="${esc(p.image_url)}" class="w-16 h-12 rounded-lg object-cover bg-slate-800 shrink-0">`
               : `<div class="w-16 h-12 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">F5</div>`
             }
             <div>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2">
                 <strong class="text-sm text-white">${esc(p.title)}</strong>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">${esc(p.category || "Veb-sayt")}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${p.published ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">
                   ${p.published ? "Saytda" : "Qoralama"}
                 </span>
@@ -351,15 +308,14 @@
         </div>
       `).join("");
 
-      $("listBox").querySelectorAll("[data-edit]").forEach(btn => {
+      box.querySelectorAll("[data-edit]").forEach(btn => {
         btn.onclick = () => {
-          const p = items.find(x => x.id === btn.dataset.edit);
+          const p = list.find(x => x.id === btn.dataset.edit);
           if (!p) return;
           $("editId").value = p.id;
           $("title").value = p.title || "";
-          $("category").value = p.category || "Veb-sayt";
-          $("tech").value = p.tech || "";
           $("description").value = p.description || "";
+          $("tech").value = p.tech || "";
           $("url").value = p.url || "";
           $("published").checked = !!p.published;
           $("image").value = "";
@@ -369,26 +325,32 @@
         };
       });
 
-      $("listBox").querySelectorAll("[data-del]").forEach(btn => {
-        btn.onclick = () => {
+      box.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = async () => {
           if (!confirm("Loyihani o‘chirishni tasdiqlaysizmi?")) return;
-          saveProjects(getProjects().filter(x => x.id !== btn.dataset.del));
-          refreshAll();
+          await db.from("projects").delete().eq("id", btn.dataset.del);
+          loadProjectsList();
         };
       });
     }
 
-    function renderOrdersList() {
-      const orders = getOrders();
+    async function loadOrdersList() {
+      const box = $("ordersBox");
+      const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) {
+        box.innerHTML = `<p class="py-4 text-xs text-amber-400">Buyurtmalar jadvali hali yaratilmagan (SQL skriptni ishga tushiring).</p>`;
+        return;
+      }
+      const orders = data || [];
       $("statAllOrders").textContent = orders.length;
       $("statNewOrders").textContent = orders.filter(x => x.status === "Yangi").length;
 
       if (!orders.length) {
-        $("ordersBox").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar kelib tushmagan.</p>`;
+        box.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar yo‘q.</p>`;
         return;
       }
 
-      $("ordersBox").innerHTML = orders.map(o => `
+      box.innerHTML = orders.map(o => `
         <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -396,7 +358,7 @@
               <span class="text-xs text-sky-400 font-semibold">${esc(o.contact)}</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${o.status === "Yangi" ? "bg-sky-500/20 text-sky-300" : "bg-emerald-500/20 text-emerald-300"}">${esc(o.status)}</span>
             </div>
-            <p class="text-xs text-slate-300">Xizmat: <strong>${esc(o.service)}</strong> · <span class="text-slate-500">${esc(o.createdAt || "")}</span></p>
+            <p class="text-xs text-slate-300">Xizmat: <strong>${esc(o.service)}</strong> · <span class="text-slate-500">${new Date(o.created_at).toLocaleString("uz-UZ")}</span></p>
             ${o.note ? `<p class="text-xs text-slate-400">${esc(o.note)}</p>` : ""}
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -406,36 +368,34 @@
         </div>
       `).join("");
 
-      $("ordersBox").querySelectorAll("[data-done]").forEach(b => {
-        b.onclick = () => {
-          const all = getOrders().map(x => x.id === b.dataset.done ? { ...x, status: "Ko‘rib chiqildi" } : x);
-          saveOrders(all);
-          renderOrdersList();
+      box.querySelectorAll("[data-done]").forEach(b => {
+        b.onclick = async () => {
+          await db.from("orders").update({ status: "Ko‘rib chiqildi" }).eq("id", b.dataset.done);
+          loadOrdersList();
         };
       });
 
-      $("ordersBox").querySelectorAll("[data-del-ord]").forEach(b => {
-        b.onclick = () => {
-          saveOrders(getOrders().filter(x => x.id !== b.dataset.delOrd));
-          renderOrdersList();
+      box.querySelectorAll("[data-del-ord]").forEach(b => {
+        b.onclick = async () => {
+          await db.from("orders").delete().eq("id", b.dataset.delOrd);
+          loadOrdersList();
         };
       });
     }
 
-    $("clearOrdersBtn").onclick = () => {
-      if (!confirm("Barcha buyurtmalar tarixini o‘chirasizmi?")) return;
-      saveOrders([]);
-      renderOrdersList();
-    };
+    let currentPlans = [];
+    async function loadPlansEditor() {
+      currentPlans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+      try {
+        const { data, error } = await db.from("plans").select("*").order("sort_order", { ascending: true });
+        if (!error && data && data.length) currentPlans = data;
+      } catch {}
 
-    // Plans Editor
-    function renderPlansEditor() {
-      const plans = JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || DEFAULT_PLANS;
-      $("plansEditor").innerHTML = plans.map((pl, idx) => `
+      $("plansEditor").innerHTML = currentPlans.map((pl, idx) => `
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
           <input data-pfield="name" data-idx="${idx}" value="${esc(pl.name)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-bold text-white">
           <input data-pfield="price" data-idx="${idx}" value="${esc(pl.price)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400">
-          <input data-pfield="desc" data-idx="${idx}" value="${esc(pl.desc)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
+          <input data-pfield="description" data-idx="${idx}" value="${esc(pl.description || "")}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
           <textarea data-pfield="features" data-idx="${idx}" rows="4" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">${esc((pl.features || []).join("\n"))}</textarea>
           <label class="inline-flex items-center gap-2 text-xs text-slate-300">
             <input type="checkbox" data-pfield="popular" data-idx="${idx}" ${pl.popular ? "checked" : ""}> Ommabop belgisi
@@ -444,56 +404,16 @@
       `).join("");
     }
 
-    $("savePlansBtn").onclick = () => {
-      const base = JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_PLANS));
+    $("savePlansBtn").onclick = async () => {
       document.querySelectorAll("[data-pfield]").forEach(el => {
         const i = Number(el.dataset.idx);
         const f = el.dataset.pfield;
-        if (f === "popular") base[i][f] = el.checked;
-        else if (f === "features") base[i][f] = el.value.split("\n").map(s => s.trim()).filter(Boolean);
-        else base[i][f] = el.value.trim();
+        if (f === "popular") currentPlans[i][f] = el.checked;
+        else if (f === "features") currentPlans[i][f] = el.value.split("\n").map(s => s.trim()).filter(Boolean);
+        else currentPlans[i][f] = el.value.trim();
       });
-      localStorage.setItem(PLANS_KEY, JSON.stringify(base));
-      $("plansMsg").textContent = "Tariflar saqlandi!";
-    };
-
-    $("resetPlansBtn").onclick = () => {
-      localStorage.removeItem(PLANS_KEY);
-      renderPlansEditor();
-      $("plansMsg").textContent = "Standart tariflar tiklandi.";
-    };
-
-    // Backup Export / Import
-    $("exportBtn").onclick = () => {
-      const payload = {
-        projects: getProjects(),
-        orders: getOrders(),
-        plans: JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || DEFAULT_PLANS
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `f5-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    };
-
-    $("importInput").onchange = e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.projects)) saveProjects(data.projects);
-          if (Array.isArray(data.orders)) saveOrders(data.orders);
-          if (Array.isArray(data.plans)) localStorage.setItem(PLANS_KEY, JSON.stringify(data.plans));
-          refreshAll();
-          $("backupMsg").textContent = "Zaxira nusxa muvaffaqiyatli tiklandi!";
-        } catch {
-          $("backupMsg").textContent = "Xato: JSON fayl formati noto‘g‘ri.";
-        }
-      };
-      reader.readAsText(file);
+      const { error } = await db.from("plans").upsert(currentPlans);
+      $("plansMsg").textContent = error ? "Xatolik: " + error.message : "Tariflar bulutga saqlandi!";
     };
 
     function resetForm() {
@@ -504,13 +424,13 @@
     }
 
     function refreshAll() {
-      renderProjectsList();
-      renderOrdersList();
-      renderPlansEditor();
+      loadProjectsList();
+      loadOrdersList();
+      loadPlansEditor();
     }
 
     $("cancelBtn").onclick = resetForm;
-    syncAuth();
+    checkSession();
   </script>
 </body>
 </html>
