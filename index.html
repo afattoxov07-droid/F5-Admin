@@ -6,38 +6,53 @@
   <title>F5 Admin — Studiya Boshqaruv Markazi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050914; color: #f1f5f9; }
-    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; }
+    body {
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      background: #040711;
+      color: #f1f5f9;
+      background-image: radial-gradient(ellipse 75% 40% at 50% -10%, rgba(56, 189, 248, 0.14), transparent);
+    }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .panel {
+      background: rgba(12, 19, 36, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-800/80">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="text-xl font-extrabold text-white flex items-center gap-2">
-          <span class="bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black">F5</span>
+        <a href="index.html" class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5">
+          <span class="bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black text-sm">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full font-bold">Full Studio ERP</span>
+        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Studio Control</span>
       </div>
       <div class="flex items-center gap-3">
-        <a href="index.html" target="_blank" class="text-xs font-medium text-slate-300 hover:text-sky-400">Asosiy sayt ↗</a>
-        <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-white transition">Chiqish</button>
+        <a href="index.html" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">Asosiy sayt ↗</a>
+        <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700/80 transition">Chiqish</button>
       </div>
     </header>
 
     <!-- Login -->
-    <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-12 shadow-2xl">
+    <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-10">
       <p class="text-[11px] font-bold tracking-widest uppercase text-sky-400 mb-1">F5 DIGITAL STUDIO</p>
-      <h1 class="text-2xl font-extrabold text-white mb-2">Admin panelga kirish</h1>
-      <p class="text-xs text-slate-400 mb-6">Supabase Authentication email va parolingiz bilan kiring.</p>
+      <h1 class="text-2xl font-extrabold text-white mb-1.5">Boshqaruv paneliga kirish</h1>
+      <p class="text-xs text-slate-400 mb-6">Supabase akkauntingiz email va paroli bilan kiring.</p>
       <form id="loginForm" class="space-y-4">
-        <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-        <input id="password" type="password" required placeholder="Parol" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm">Kirish</button>
+        <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white focus:outline-none focus:border-sky-400">
+        <input id="password" type="password" required placeholder="Parol" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white focus:outline-none focus:border-sky-400">
+        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Kirish</button>
         <p id="loginMsg" class="text-xs text-center text-rose-400"></p>
       </form>
     </section>
@@ -45,131 +60,132 @@
     <!-- Dashboard -->
     <section id="dashView" class="hidden space-y-6">
       <!-- Finance & Metrics -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="panel p-4">
-          <p class="text-xs text-slate-400">Kelishilgan tushum</p>
-          <p id="statTotalMoney" class="text-2xl font-extrabold text-white mt-1">$0</p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400 font-medium">Kelishilgan tushum</p>
+          <p id="statTotalMoney" class="text-2xl font-extrabold text-white mt-1.5">$0</p>
         </div>
-        <div class="panel p-4">
-          <p class="text-xs text-slate-400">Kassaga tushgan (Avans/To‘lov)</p>
-          <p id="statPaidMoney" class="text-2xl font-extrabold text-emerald-400 mt-1">$0</p>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400 font-medium">Kassaga tushgan mablag‘</p>
+          <p id="statPaidMoney" class="text-2xl font-extrabold text-emerald-400 mt-1.5">$0</p>
         </div>
-        <div class="panel p-4">
-          <p class="text-xs text-slate-400">Faol vazifalar</p>
-          <p id="statTasks" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400 font-medium">Faol vazifalar</p>
+          <p id="statTasks" class="text-2xl font-extrabold text-amber-400 mt-1.5">0</p>
         </div>
-        <div class="panel p-4">
-          <p class="text-xs text-slate-400">Gmail mijozlar</p>
-          <p id="statGmailClients" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400 font-medium">Gmail mijozlar</p>
+          <p id="statGmailClients" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
         </div>
       </div>
 
       <!-- Tabs -->
-      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Portfolio (Loyiha yuklash)</button>
-        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Buyurtmalar & Moliya</button>
-        <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Mijozlar (Gmail)</button>
-        <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Vazifalar (Avto)</button>
-        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Jamoa & Ulushlar</button>
-        <button data-tab="reviewsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Sharhlar</button>
-        <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Tariflar</button>
-        <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Telegram Bot</button>
+      <div class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3.5">
+        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Portfolio (Loyiha yuklash)</button>
+        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Buyurtmalar & Moliya</button>
+        <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Mijozlar (Gmail)</button>
+        <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Vazifalar</button>
+        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Jamoa & Ulushlar</button>
+        <button data-tab="reviewsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Sharhlar</button>
+        <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Tariflar</button>
+        <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Telegram Bot</button>
       </div>
 
       <!-- TAB 1: PROJECTS (Loyiha yuklash) -->
       <div id="projectsTab" class="tab-content space-y-6">
-        <div class="panel p-6">
-          <h2 id="formTitle" class="text-lg font-bold text-white mb-4">Yangi loyiha yuklash</h2>
+        <div class="panel p-6 sm:p-7">
+          <h2 id="formTitle" class="text-lg font-bold text-white mb-1">Yangi loyiha yuklash</h2>
+          <p class="text-xs text-slate-400 mb-5">Yuklangan loyiha asosiy saytning Portfolio bo‘limida avtomatik aks etadi.</p>
           <form id="projectForm" class="space-y-4">
             <input id="editId" type="hidden">
             <div class="grid sm:grid-cols-2 gap-4">
-              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-              <input id="tech" placeholder="Texnologiyalar (HTML, Supabase...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+              <input id="tech" placeholder="Texnologiyalar (HTML, Tailwind, Supabase...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
             </div>
-            <textarea id="description" rows="2" placeholder="Loyiha haqida qisqacha tavsif" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+            <textarea id="description" rows="2" placeholder="Loyiha tavsifi va erishilgan natija" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
             <div class="grid sm:grid-cols-2 gap-4">
-              <input id="url" type="url" placeholder="Sayt havolasi (https://...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-              <input id="image" type="file" accept="image/*" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+              <input id="url" type="url" placeholder="Sayt yoki demo havolasi (https://...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+              <input id="image" type="file" accept="image/*" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/90 text-xs text-slate-300">
             </div>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-200">
-              <input id="published" type="checkbox" checked class="accent-sky-500"> Asosiy saytda ko‘rsatish
+            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input id="published" type="checkbox" checked class="accent-sky-400 rounded"> Asosiy saytda ko‘rsatish
             </label>
-            <div class="flex gap-3">
-              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Loyihani yuklash</button>
+            <div class="flex gap-3 pt-1">
+              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Loyihani yuklash</button>
               <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-xs">Bekor qilish</button>
             </div>
             <p id="formMsg" class="text-xs text-sky-400"></p>
           </form>
         </div>
-        <div class="panel p-6">
-          <h3 class="text-base font-bold text-white mb-3">Yuklangan loyihalar</h3>
-          <div id="listBox" class="divide-y divide-slate-800"></div>
+        <div class="panel p-6 sm:p-7">
+          <h3 class="text-base font-bold text-white mb-3">Yuklangan loyihalar ro‘yxati</h3>
+          <div id="listBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
       <!-- TAB 2: ORDERS & FINANCE -->
       <div id="ordersTab" class="tab-content hidden space-y-4">
-        <div class="panel p-6">
+        <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-1">Buyurtmalar va moliyaviy hisob-kitob</h2>
-          <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($) va to‘langan avansni kiriting.</p>
-          <div id="ordersBox" class="divide-y divide-slate-800"></div>
+          <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($) va kassaga tushgan summani kiriting.</p>
+          <div id="ordersBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
       <!-- TAB 3: GMAIL CLIENTS -->
       <div id="clientsTab" class="tab-content hidden">
-        <div class="panel p-6">
+        <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-1">Gmail profili orqali buyurtma bergan mijozlar</h2>
-          <p class="text-xs text-slate-400 mb-4">Mijozlarning Gmail manzillari, zakaslari soni va umumiy to‘lovlari.</p>
-          <div id="clientsBox" class="divide-y divide-slate-800"></div>
+          <p class="text-xs text-slate-400 mb-4">Mijozlarning Gmail manzillari, buyurtmalar soni va to‘lovlari.</p>
+          <div id="clientsBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
       <!-- TAB 4: TASKS -->
       <div id="tasksTab" class="tab-content hidden">
-        <div class="panel p-6">
+        <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-4">Avtomatik taqsimlangan vazifalar</h2>
-          <div id="tasksBox" class="divide-y divide-slate-800"></div>
+          <div id="tasksBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
       <!-- TAB 5: TEAM & SHARES -->
       <div id="teamTab" class="tab-content hidden">
-        <div class="panel p-6 space-y-5">
+        <div class="panel p-6 sm:p-7 space-y-5">
           <div>
             <h2 class="text-lg font-bold text-white">6 kishilik jamoa va ulush taqsimoti</h2>
-            <p class="text-xs text-slate-400">Kassaga tushgan mablag‘dan har bir xodimga tegishli ulush avtomatik hisoblanadi.</p>
+            <p class="text-xs text-slate-400">Kassaga tushgan mablag‘dan har bir rolga tegishli ulush avtomatik hisoblanadi.</p>
           </div>
           <div id="teamEditor" class="grid md:grid-cols-2 gap-4"></div>
-          <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Jamoa va ulushlarni saqlash</button>
+          <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Jamoa va ulushlarni saqlash</button>
           <p id="teamMsg" class="text-xs text-emerald-400"></p>
         </div>
       </div>
 
       <!-- TAB 6: REVIEWS -->
       <div id="reviewsTab" class="tab-content hidden">
-        <div class="panel p-6">
+        <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-4">Mijozlar yuborgan sharhlar</h2>
-          <div id="reviewsBox" class="divide-y divide-slate-800"></div>
+          <div id="reviewsBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
       <!-- TAB 7: PLANS -->
       <div id="plansTab" class="tab-content hidden">
-        <div class="panel p-6 space-y-4">
+        <div class="panel p-6 sm:p-7 space-y-4">
           <h2 class="text-lg font-bold text-white">Tariflar</h2>
           <div id="plansEditor" class="grid md:grid-cols-3 gap-4"></div>
-          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Saqlash</button>
+          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Saqlash</button>
           <p id="plansMsg" class="text-xs text-emerald-400"></p>
         </div>
       </div>
 
       <!-- TAB 8: TELEGRAM BOT SETTINGS -->
       <div id="settingsTab" class="tab-content hidden">
-        <div class="panel p-6 max-w-xl space-y-4">
+        <div class="panel p-6 sm:p-7 max-w-xl space-y-4">
           <h2 class="text-lg font-bold text-white">Telegram Bot xabarnomalarini ulash</h2>
           <p class="text-xs text-slate-400 leading-relaxed">
-            @BotFather orqali ochilgan bot tokeni va o‘zingizning (yoki jamoa guruhining) Chat ID raqamini kiriting. Saytdan zakas tushishi bilan Telegram’ga xabar boradi.
+            @BotFather orqali olingan bot tokeni va Chat ID raqamini kiriting. Saytdan yangi buyurtma tushganda Telegram’ga darhol xabar yuboriladi.
           </p>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Bot Token</label>
@@ -179,7 +195,7 @@
             <label class="block text-xs text-slate-300 mb-1">Chat ID (yoki Guruh ID)</label>
             <input id="tgChatId" placeholder="-1001234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
           </div>
-          <button id="saveSettingsBtn" class="px-6 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Sozlamalarni saqlash</button>
+          <button id="saveSettingsBtn" class="px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">Sozlamalarni saqlash</button>
           <p id="settingsMsg" class="text-xs text-emerald-400"></p>
         </div>
       </div>
@@ -201,9 +217,9 @@
     ];
 
     const DEFAULT_PLANS = [
-      { id: "p1", name: "Start", price: "$70 / 850 000 so‘m", description: "Tezkor landing page saytlar uchun", features: ["1 sahifali zamonaviy dizayn", "Mobil moslashuv", "100+ til tarjimasi", "3 kunda tayyor"], popular: false, sort_order: 1 },
-      { id: "p2", name: "Biznes", price: "$150 / 1 800 000 so‘m", description: "Admin panelli kompaniya sayti", features: ["Ko‘p sahifali sayt + Admin", "Supabase bulutli baza", "SEO optimizatsiya", "7 kunda tayyor"], popular: true, sort_order: 2 },
-      { id: "p3", name: "Pro Tizim", price: "$300+ / 3 500 000 so‘m+", description: "Onlayn do‘kon, CRM yoki Bot ekotizimi", features: ["CRM va jamoa tizimi", "Telegram Bot + To‘lov", "Analitika", "1 oy texnik yordam"], popular: false, sort_order: 3 }
+      { id: "p1", name: "Start", price: "$70 / 889 000 so‘m", description: "Tezkor landing page saytlar uchun", features: ["1 sahifali zamonaviy dizayn", "Mobil moslashuv", "100+ til tarjimasi", "3 kunda tayyor"], popular: false, sort_order: 1 },
+      { id: "p2", name: "Biznes", price: "$150 / 1 905 000 so‘m", description: "Admin panelli kompaniya sayti", features: ["Ko‘p sahifali sayt + Admin", "Supabase bulutli baza", "SEO optimizatsiya", "7 kunda tayyor"], popular: true, sort_order: 2 },
+      { id: "p3", name: "Pro Tizim", price: "$300+ / 3 810 000 so‘m+", description: "Onlayn do‘kon, CRM yoki Bot ekotizimi", features: ["CRM va jamoa tizimi", "Telegram Bot + To‘lov", "Analitika", "1 oy texnik yordam"], popular: false, sort_order: 3 }
     ];
 
     const $ = id => document.getElementById(id);
@@ -236,8 +252,8 @@
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300");
-        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950";
+        document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition");
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition";
         document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
         $(btn.dataset.tab).classList.remove("hidden");
       };
@@ -278,7 +294,7 @@
         cBox.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha Gmail manzili bilan zakas bergan mijozlar yo‘q.</p>`;
       } else {
         cBox.innerHTML = clients.map(cl => `
-          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 tabular-nums">
             <div>
               <strong class="text-sm text-white">${esc(cl.name)}</strong>
               <span class="text-xs text-sky-400 font-semibold ml-2">${esc(cl.email)}</span>
@@ -295,7 +311,7 @@
       }
 
       box.innerHTML = orders.map(o => `
-        <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 tabular-nums">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${esc(o.tracking_code || "F5")}</span>
@@ -311,7 +327,7 @@
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <input type="number" min="0" placeholder="Narx ($)" value="${Number(o.total_amount || 0)}" data-tot="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" title="Kelishilgan summa ($)">
             <input type="number" min="0" placeholder="To'landi ($)" value="${Number(o.paid_amount || 0)}" data-paid="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400" title="To'langan summa ($)">
-            <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-slate-950 text-xs font-bold">Saqlash</button>
+            <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold transition">Saqlash</button>
             <button data-done="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Jarayonda</button>
             <button data-del-ord="${esc(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">✕</button>
           </div>
@@ -363,7 +379,7 @@
         const pct = Number(r.share_percent || 0);
         const earned = ((totalPaidPool * pct) / 100).toFixed(1);
         return `
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 tabular-nums">
             <div class="flex items-center justify-between">
               <strong class="text-sm text-sky-400">${esc(r.role_title)}</strong>
               <span class="text-xs font-bold text-emerald-400">Ulush: $${earned}</span>
@@ -439,7 +455,7 @@
             <p class="text-xs text-slate-300 mt-1">${esc(r.comment)}</p>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button data-app-rev="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${r.approved ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500 text-slate-950"}">
+            <button data-app-rev="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${r.approved ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-400 text-slate-950"}">
               ${r.approved ? "Saytda ko‘rinmoqda" : "Tasdiqlash"}
             </button>
             <button data-del-rev="${esc(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
@@ -509,7 +525,7 @@
       box.innerHTML = list.map(p => `
         <div class="py-3 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            ${p.image_url ? `<img src="${esc(p.image_url)}" class="w-14 h-10 rounded-lg object-cover bg-slate-800">` : ""}
+            ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" class="w-14 h-10 rounded-lg object-cover bg-slate-800">` : ""}
             <div>
               <strong class="text-sm text-white">${esc(p.title)}</strong>
               <span class="text-xs text-slate-400 ml-2">${esc(p.tech || "")}</span>
