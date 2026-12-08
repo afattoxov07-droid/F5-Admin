@@ -3,37 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>F5 Admin — Boshqaruv Paneli</title>
+  <title>F5 Admin — Boshqaruv Tizimi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #060b16; color: #f1f5f9; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050914; color: #f1f5f9; }
     .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <div class="max-w-4xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <header class="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Top Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-800">
       <div class="flex items-center gap-3">
         <a href="index.html" class="text-xl font-extrabold text-white flex items-center gap-2">
-          <span class="bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 px-2 py-0.5 rounded-md font-black">F5</span>
+          <span class="bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full font-bold">Local Mode</span>
+        <span class="text-[10px] tracking-widest uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full font-bold">Studio CRM</span>
       </div>
       <div class="flex items-center gap-3">
-        <a href="index.html" class="text-xs text-slate-400 hover:text-white transition">Saytga qaytish →</a>
+        <a href="index.html" target="_blank" class="text-xs font-medium text-slate-300 hover:text-sky-400 transition">Saytni ko‘rish ↗</a>
         <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-white transition">Chiqish</button>
       </div>
     </header>
 
-    <!-- Login -->
-    <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-10 shadow-2xl">
+    <!-- Login View -->
+    <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-12 shadow-2xl">
       <p class="text-[11px] font-bold tracking-widest uppercase text-sky-400 mb-1">F5 DIGITAL STUDIO</p>
       <h1 class="text-2xl font-extrabold text-white mb-2">Admin panelga kirish</h1>
-      <p class="text-xs text-slate-400 mb-6">Boshqaruv paneliga kirish uchun login va parolni kiriting.</p>
+      <p class="text-xs text-slate-400 mb-6">Loyihalar, tariflar va buyurtmalarni boshqarish uchun kiring.</p>
 
       <form id="loginForm" class="space-y-4">
         <div>
@@ -51,75 +51,144 @@
       </form>
     </section>
 
-    <!-- Dashboard -->
+    <!-- Dashboard View -->
     <section id="dashView" class="hidden space-y-6">
-      <div class="grid grid-cols-3 gap-4">
+      <!-- Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div class="panel p-4">
           <p class="text-xs text-slate-400">Jami loyihalar</p>
           <p id="statTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
         </div>
         <div class="panel p-4">
-          <p class="text-xs text-slate-400">Saytda ko‘rinadi</p>
+          <p class="text-xs text-slate-400">Saytda faol</p>
           <p id="statPub" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
         </div>
         <div class="panel p-4">
-          <p class="text-xs text-slate-400">Qoralama</p>
-          <p id="statDraft" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+          <p class="text-xs text-slate-400">Yangi buyurtmalar</p>
+          <p id="statNewOrders" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+        </div>
+        <div class="panel p-4">
+          <p class="text-xs text-slate-400">Jami buyurtmalar</p>
+          <p id="statAllOrders" class="text-2xl font-extrabold text-indigo-400 mt-1">0</p>
         </div>
       </div>
 
-      <div class="panel p-6 sm:p-7">
-        <h2 id="formTitle" class="text-lg font-bold text-white mb-5">Yangi loyiha qo‘shish</h2>
-        <form id="projectForm" class="space-y-4">
-          <input id="editId" type="hidden">
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha nomi *</label>
-              <input id="title" required maxlength="90" placeholder="Masalan: TezVodil" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Texnologiyalar (vergul bilan)</label>
-              <input id="tech" placeholder="HTML, Tailwind, JavaScript" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Tavsif</label>
-            <textarea id="description" rows="3" placeholder="Loyiha haqida qisqacha ma’lumot..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha havolasi (URL)</label>
-              <input id="url" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha rasmi (ixtiyoriy, ≤ 1.5 MB)</label>
-              <input id="image" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
-            </div>
-          </div>
-
-          <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
-            <input id="published" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500">
-            <span class="text-xs font-medium text-slate-200">Asosiy saytda ko‘rsatish</span>
-          </label>
-
-          <div class="flex items-center gap-3 pt-2">
-            <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
-              Saqlash
-            </button>
-            <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm hover:bg-slate-700 transition">
-              Bekor qilish
-            </button>
-          </div>
-          <p id="formMsg" class="text-xs min-h-[18px] text-sky-400"></p>
-        </form>
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Loyihalar</button>
+        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Buyurtmalar</button>
+        <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Tariflar</button>
+        <button data-tab="backupTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Zaxira nusxa (JSON)</button>
       </div>
 
-      <div class="panel p-6 sm:p-7">
-        <h2 class="text-lg font-bold text-white mb-4">Saqlangan loyihalar</h2>
-        <div id="listBox" class="divide-y divide-slate-800"></div>
+      <!-- TAB 1: PROJECTS -->
+      <div id="projectsTab" class="tab-content space-y-6">
+        <div class="panel p-6 sm:p-7">
+          <h2 id="formTitle" class="text-lg font-bold text-white mb-5">Yangi loyiha qo‘shish</h2>
+          <form id="projectForm" class="space-y-4">
+            <input id="editId" type="hidden">
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha nomi *</label>
+                <input id="title" required maxlength="90" placeholder="Masalan: TezVodil" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Kategoriya</label>
+                <select id="category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+                  <option value="Veb-sayt">Veb-sayt</option>
+                  <option value="Admin / CRM">Admin / CRM</option>
+                  <option value="Telegram Bot">Telegram Bot</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Texnologiyalar (vergul bilan)</label>
+                <input id="tech" placeholder="HTML, Tailwind, JS" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Tavsif</label>
+              <textarea id="description" rows="2" placeholder="Loyiha haqida qisqacha ma’lumot..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Loyiha havolasi (URL)</label>
+                <input id="url" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Rasm (avtomatik siqiladi)</label>
+                <input id="image" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
+              <input id="published" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500">
+              <span class="text-xs font-medium text-slate-200">Asosiy saytda ko‘rsatish</span>
+            </label>
+
+            <div class="flex items-center gap-3 pt-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-sm hover:opacity-95 transition">
+                Saqlash
+              </button>
+              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm hover:bg-slate-700 transition">
+                Bekor qilish
+              </button>
+            </div>
+            <p id="formMsg" class="text-xs min-h-[18px] text-sky-400"></p>
+          </form>
+        </div>
+
+        <div class="panel p-6 sm:p-7">
+          <h2 class="text-lg font-bold text-white mb-4">Joylangan loyihalar</h2>
+          <div id="listBox" class="divide-y divide-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ORDERS -->
+      <div id="ordersTab" class="tab-content hidden">
+        <div class="panel p-6 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-white">Saytdan kelgan buyurtmalar</h2>
+            <button id="clearOrdersBtn" class="text-xs text-rose-400 hover:underline">Barchasini tozalash</button>
+          </div>
+          <div id="ordersBox" class="divide-y divide-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRICING PLANS -->
+      <div id="plansTab" class="tab-content hidden">
+        <div class="panel p-6 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-white">Tariflar va narxlar</h2>
+              <p class="text-xs text-slate-400">O‘zgarishlar saytning "Tariflar" bo‘limida darhol ko‘rinadi.</p>
+            </div>
+            <button id="resetPlansBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Standartga qaytarish</button>
+          </div>
+          <div id="plansEditor" class="grid md:grid-cols-3 gap-4"></div>
+          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Tariflarni saqlash</button>
+          <p id="plansMsg" class="text-xs text-emerald-400"></p>
+        </div>
+      </div>
+
+      <!-- TAB 4: BACKUP -->
+      <div id="backupTab" class="tab-content hidden">
+        <div class="panel p-6 sm:p-7 space-y-4">
+          <h2 class="text-lg font-bold text-white">Ma’lumotlarni eksport / import qilish</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Brauzer keshini tozalaganda ma’lumotlar o‘chib ketmasligi yoki boshqa kompyuterga ko‘chirish uchun zaxira faylini yuklab oling.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="exportBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">JSON fayl yuklab olish (Export)</button>
+            <label class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs cursor-pointer">
+              JSON fayldan tiklash (Import)
+              <input id="importInput" type="file" accept=".json" class="hidden">
+            </label>
+          </div>
+          <p id="backupMsg" class="text-xs text-sky-400"></p>
+        </div>
       </div>
     </section>
   </div>
@@ -127,23 +196,33 @@
   <script>
     const ADMIN_EMAIL = "admin@f5.local";
     const ADMIN_PASS = "f5admin123";
-    const AUTH_KEY = "f5_admin_auth_v1";
-    const STORAGE_KEY = "f5_studio_projects_v1";
+    const AUTH_KEY = "f5_admin_auth_v2";
+    const PROJECTS_KEY = "f5_studio_projects_v2";
+    const ORDERS_KEY = "f5_studio_orders_v2";
+    const PLANS_KEY = "f5_studio_plans_v2";
+
+    const DEFAULT_PLANS = [
+      { id: "p1", name: "Start", price: "800 000 so‘m", desc: "Tezkor landing page va tashrif qog‘ozi saytlar uchun", features: ["Zamonaviy 1 sahifali dizayn", "Mobil qurilmalarga moslashuv", "Telegramga ariza yuborish", "3 kunda tayyor"], popular: false },
+      { id: "p2", name: "Biznes", price: "1 800 000 so‘m", desc: "To‘liq boshqaruv panelli kompaniya yoki katalog sayti", features: ["Ko‘p sahifali sayt + Admin panel", "Mahsulot va loyihalar boshqaruvi", "SEO va tezkor yuklanish", "7 kunda tayyor"], popular: true },
+      { id: "p3", name: "Pro Tizim", price: "3 500 000 so‘m+", desc: "Onlayn do‘kon, CRM yoki Telegram Web App ekotizimi", features: ["Maxsus CRM va rollar tizimi", "Telegram Bot + To‘lov integratsiya", "Ma’lumotlar bazasi va analitika", "1 oy bepul texnik yordam"], popular: false }
+    ];
 
     const $ = id => document.getElementById(id);
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
-    const getItems = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    const saveItems = arr => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    const getProjects = () => JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
+    const saveProjects = arr => localStorage.setItem(PROJECTS_KEY, JSON.stringify(arr));
+    const getOrders = () => JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    const saveOrders = arr => localStorage.setItem(ORDERS_KEY, JSON.stringify(arr));
 
     function syncAuth() {
       const ok = sessionStorage.getItem(AUTH_KEY) === "1";
       $("loginView").classList.toggle("hidden", ok);
       $("dashView").classList.toggle("hidden", !ok);
       $("logoutBtn").classList.toggle("hidden", !ok);
-      if (ok) renderList();
+      if (ok) refreshAll();
     }
 
     $("loginForm").addEventListener("submit", e => {
@@ -162,24 +241,44 @@
       syncAuth();
     };
 
-    function readFileAsDataUrl(file) {
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white");
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950";
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      };
+    });
+
+    // Image Compressor
+    function compressImage(file, maxWidth = 900, quality = 0.78) {
       return new Promise((resolve, reject) => {
-        if (file.size > 1.5 * 1024 * 1024) {
-          reject(new Error("Brauzer xotirasi uchun rasm hajmi 1.5 MB dan oshmasin."));
-          return;
-        }
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("Rasmni o‘qib bo‘lmadi."));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => reject(new Error("Rasmni qayta ishlab bo‘lmadi."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Faylni o‘qishda xatolik."));
         reader.readAsDataURL(file);
       });
     }
 
     $("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
-      $("formMsg").textContent = "";
+      $("formMsg").textContent = "Saqlanmoqda…";
       try {
-        const items = getItems();
+        const items = getProjects();
         const editId = $("editId").value;
         const existing = editId ? items.find(x => x.id === editId) : null;
         let imageData = existing ? (existing.image || "") : "";
@@ -187,14 +286,15 @@
         const file = $("image").files[0];
         if (file) {
           if (!file.type.startsWith("image/")) throw new Error("Faqat rasm faylini tanlang.");
-          imageData = await readFileAsDataUrl(file);
+          imageData = await compressImage(file);
         }
 
         const record = {
           id: editId || crypto.randomUUID(),
           title: $("title").value.trim(),
-          description: $("description").value.trim(),
+          category: $("category").value,
           tech: $("tech").value.trim(),
+          description: $("description").value.trim(),
           url: $("url").value.trim(),
           image: imageData,
           published: $("published").checked
@@ -202,26 +302,24 @@
 
         if (editId) {
           const idx = items.findIndex(x => x.id === editId);
-          if (idx >= 0) items[idx] = record;
-          else items.unshift(record);
+          if (idx >= 0) items[idx] = record; else items.unshift(record);
         } else {
           items.unshift(record);
         }
 
-        saveItems(items);
+        saveProjects(items);
         $("formMsg").textContent = "Loyiha saqlandi!";
         resetForm();
-        renderList();
+        refreshAll();
       } catch (err) {
-        $("formMsg").textContent = "Xatolik: " + (err.message || "Qayta urinib ko‘ring.");
+        $("formMsg").textContent = "Xatolik: " + (err.message || "Xotira to‘lgan bo‘lishi mumkin.");
       }
     });
 
-    function renderList() {
-      const items = getItems();
+    function renderProjectsList() {
+      const items = getProjects();
       $("statTotal").textContent = items.length;
       $("statPub").textContent = items.filter(x => x.published).length;
-      $("statDraft").textContent = items.filter(x => !x.published).length;
 
       if (!items.length) {
         $("listBox").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha loyiha qo‘shilmagan.</p>`;
@@ -232,12 +330,13 @@
         <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
             ${p.image
-              ? `<img src="${esc(p.image)}" alt="" class="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0">`
-              : `<div class="w-14 h-12 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">F5</div>`
+              ? `<img src="${esc(p.image)}" alt="" class="w-16 h-12 rounded-lg object-cover bg-slate-800 shrink-0">`
+              : `<div class="w-16 h-12 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">F5</div>`
             }
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <strong class="text-sm text-white">${esc(p.title)}</strong>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">${esc(p.category || "Veb-sayt")}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${p.published ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">
                   ${p.published ? "Saytda" : "Qoralama"}
                 </span>
@@ -258,8 +357,9 @@
           if (!p) return;
           $("editId").value = p.id;
           $("title").value = p.title || "";
-          $("description").value = p.description || "";
+          $("category").value = p.category || "Veb-sayt";
           $("tech").value = p.tech || "";
+          $("description").value = p.description || "";
           $("url").value = p.url || "";
           $("published").checked = !!p.published;
           $("image").value = "";
@@ -271,18 +371,142 @@
 
       $("listBox").querySelectorAll("[data-del]").forEach(btn => {
         btn.onclick = () => {
-          if (!confirm("Ushbu loyihani o‘chirishni tasdiqlaysizmi?")) return;
-          saveItems(getItems().filter(x => x.id !== btn.dataset.del));
-          renderList();
+          if (!confirm("Loyihani o‘chirishni tasdiqlaysizmi?")) return;
+          saveProjects(getProjects().filter(x => x.id !== btn.dataset.del));
+          refreshAll();
         };
       });
     }
+
+    function renderOrdersList() {
+      const orders = getOrders();
+      $("statAllOrders").textContent = orders.length;
+      $("statNewOrders").textContent = orders.filter(x => x.status === "Yangi").length;
+
+      if (!orders.length) {
+        $("ordersBox").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar kelib tushmagan.</p>`;
+        return;
+      }
+
+      $("ordersBox").innerHTML = orders.map(o => `
+        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <strong class="text-sm text-white">${esc(o.name)}</strong>
+              <span class="text-xs text-sky-400 font-semibold">${esc(o.contact)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${o.status === "Yangi" ? "bg-sky-500/20 text-sky-300" : "bg-emerald-500/20 text-emerald-300"}">${esc(o.status)}</span>
+            </div>
+            <p class="text-xs text-slate-300">Xizmat: <strong>${esc(o.service)}</strong> · <span class="text-slate-500">${esc(o.createdAt || "")}</span></p>
+            ${o.note ? `<p class="text-xs text-slate-400">${esc(o.note)}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-done="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition">Bog‘lanildi</button>
+            <button data-del-ord="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold">O‘chirish</button>
+          </div>
+        </div>
+      `).join("");
+
+      $("ordersBox").querySelectorAll("[data-done]").forEach(b => {
+        b.onclick = () => {
+          const all = getOrders().map(x => x.id === b.dataset.done ? { ...x, status: "Ko‘rib chiqildi" } : x);
+          saveOrders(all);
+          renderOrdersList();
+        };
+      });
+
+      $("ordersBox").querySelectorAll("[data-del-ord]").forEach(b => {
+        b.onclick = () => {
+          saveOrders(getOrders().filter(x => x.id !== b.dataset.delOrd));
+          renderOrdersList();
+        };
+      });
+    }
+
+    $("clearOrdersBtn").onclick = () => {
+      if (!confirm("Barcha buyurtmalar tarixini o‘chirasizmi?")) return;
+      saveOrders([]);
+      renderOrdersList();
+    };
+
+    // Plans Editor
+    function renderPlansEditor() {
+      const plans = JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || DEFAULT_PLANS;
+      $("plansEditor").innerHTML = plans.map((pl, idx) => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+          <input data-pfield="name" data-idx="${idx}" value="${esc(pl.name)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-bold text-white">
+          <input data-pfield="price" data-idx="${idx}" value="${esc(pl.price)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400">
+          <input data-pfield="desc" data-idx="${idx}" value="${esc(pl.desc)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
+          <textarea data-pfield="features" data-idx="${idx}" rows="4" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">${esc((pl.features || []).join("\n"))}</textarea>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300">
+            <input type="checkbox" data-pfield="popular" data-idx="${idx}" ${pl.popular ? "checked" : ""}> Ommabop belgisi
+          </label>
+        </div>
+      `).join("");
+    }
+
+    $("savePlansBtn").onclick = () => {
+      const base = JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_PLANS));
+      document.querySelectorAll("[data-pfield]").forEach(el => {
+        const i = Number(el.dataset.idx);
+        const f = el.dataset.pfield;
+        if (f === "popular") base[i][f] = el.checked;
+        else if (f === "features") base[i][f] = el.value.split("\n").map(s => s.trim()).filter(Boolean);
+        else base[i][f] = el.value.trim();
+      });
+      localStorage.setItem(PLANS_KEY, JSON.stringify(base));
+      $("plansMsg").textContent = "Tariflar saqlandi!";
+    };
+
+    $("resetPlansBtn").onclick = () => {
+      localStorage.removeItem(PLANS_KEY);
+      renderPlansEditor();
+      $("plansMsg").textContent = "Standart tariflar tiklandi.";
+    };
+
+    // Backup Export / Import
+    $("exportBtn").onclick = () => {
+      const payload = {
+        projects: getProjects(),
+        orders: getOrders(),
+        plans: JSON.parse(localStorage.getItem(PLANS_KEY) || "null") || DEFAULT_PLANS
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `f5-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    };
+
+    $("importInput").onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.projects)) saveProjects(data.projects);
+          if (Array.isArray(data.orders)) saveOrders(data.orders);
+          if (Array.isArray(data.plans)) localStorage.setItem(PLANS_KEY, JSON.stringify(data.plans));
+          refreshAll();
+          $("backupMsg").textContent = "Zaxira nusxa muvaffaqiyatli tiklandi!";
+        } catch {
+          $("backupMsg").textContent = "Xato: JSON fayl formati noto‘g‘ri.";
+        }
+      };
+      reader.readAsText(file);
+    };
 
     function resetForm() {
       $("projectForm").reset();
       $("editId").value = "";
       $("formTitle").textContent = "Yangi loyiha qo‘shish";
       $("cancelBtn").classList.add("hidden");
+    }
+
+    function refreshAll() {
+      renderProjectsList();
+      renderOrdersList();
+      renderPlansEditor();
     }
 
     $("cancelBtn").onclick = resetForm;
