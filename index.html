@@ -24,8 +24,7 @@
         <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full font-bold">Full Studio ERP</span>
       </div>
       <div class="flex items-center gap-3">
-        <a href="staff.html" target="_blank" class="text-xs font-medium text-sky-300 hover:underline">Jamoa kabineti ↗</a>
-        <a href="index.html" target="_blank" class="text-xs font-medium text-slate-300 hover:text-white">Sayt ↗</a>
+        <a href="index.html" target="_blank" class="text-xs font-medium text-slate-300 hover:text-sky-400">Asosiy sayt ↗</a>
         <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-white transition">Chiqish</button>
       </div>
     </header>
@@ -67,18 +66,49 @@
 
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Buyurtmalar & Moliya</button>
+        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950">Portfolio (Loyiha yuklash)</button>
+        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Buyurtmalar & Moliya</button>
         <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Mijozlar (Gmail)</button>
         <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Vazifalar (Avto)</button>
         <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Jamoa & Ulushlar</button>
-        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Portfolio</button>
         <button data-tab="reviewsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Sharhlar</button>
         <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Tariflar</button>
         <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300">Telegram Bot</button>
       </div>
 
-      <!-- TAB 1: ORDERS & FINANCE -->
-      <div id="ordersTab" class="tab-content space-y-4">
+      <!-- TAB 1: PROJECTS (Loyiha yuklash) -->
+      <div id="projectsTab" class="tab-content space-y-6">
+        <div class="panel p-6">
+          <h2 id="formTitle" class="text-lg font-bold text-white mb-4">Yangi loyiha yuklash</h2>
+          <form id="projectForm" class="space-y-4">
+            <input id="editId" type="hidden">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <input id="tech" placeholder="Texnologiyalar (HTML, Supabase...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+            </div>
+            <textarea id="description" rows="2" placeholder="Loyiha haqida qisqacha tavsif" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <input id="url" type="url" placeholder="Sayt havolasi (https://...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+              <input id="image" type="file" accept="image/*" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-200">
+              <input id="published" type="checkbox" checked class="accent-sky-500"> Asosiy saytda ko‘rsatish
+            </label>
+            <div class="flex gap-3">
+              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Loyihani yuklash</button>
+              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-xs">Bekor qilish</button>
+            </div>
+            <p id="formMsg" class="text-xs text-sky-400"></p>
+          </form>
+        </div>
+        <div class="panel p-6">
+          <h3 class="text-base font-bold text-white mb-3">Yuklangan loyihalar</h3>
+          <div id="listBox" class="divide-y divide-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ORDERS & FINANCE -->
+      <div id="ordersTab" class="tab-content hidden space-y-4">
         <div class="panel p-6">
           <h2 class="text-lg font-bold text-white mb-1">Buyurtmalar va moliyaviy hisob-kitob</h2>
           <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($) va to‘langan avansni kiriting.</p>
@@ -86,7 +116,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: GMAIL CLIENTS -->
+      <!-- TAB 3: GMAIL CLIENTS -->
       <div id="clientsTab" class="tab-content hidden">
         <div class="panel p-6">
           <h2 class="text-lg font-bold text-white mb-1">Gmail profili orqali buyurtma bergan mijozlar</h2>
@@ -95,7 +125,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: TASKS -->
+      <!-- TAB 4: TASKS -->
       <div id="tasksTab" class="tab-content hidden">
         <div class="panel p-6">
           <h2 class="text-lg font-bold text-white mb-4">Avtomatik taqsimlangan vazifalar</h2>
@@ -103,7 +133,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: TEAM & SHARES -->
+      <!-- TAB 5: TEAM & SHARES -->
       <div id="teamTab" class="tab-content hidden">
         <div class="panel p-6 space-y-5">
           <div>
@@ -113,36 +143,6 @@
           <div id="teamEditor" class="grid md:grid-cols-2 gap-4"></div>
           <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Jamoa va ulushlarni saqlash</button>
           <p id="teamMsg" class="text-xs text-emerald-400"></p>
-        </div>
-      </div>
-
-      <!-- TAB 5: PROJECTS -->
-      <div id="projectsTab" class="tab-content hidden space-y-6">
-        <div class="panel p-6">
-          <h2 id="formTitle" class="text-lg font-bold text-white mb-4">Yangi loyiha qo‘shish</h2>
-          <form id="projectForm" class="space-y-4">
-            <input id="editId" type="hidden">
-            <div class="grid sm:grid-cols-2 gap-4">
-              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-              <input id="tech" placeholder="Texnologiyalar (HTML, Supabase...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-            </div>
-            <textarea id="description" rows="2" placeholder="Tavsif" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <input id="url" type="url" placeholder="https://..." class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-              <input id="image" type="file" accept="image/*" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300">
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-200">
-              <input id="published" type="checkbox" checked class="accent-sky-500"> Saytda ko‘rsatish
-            </label>
-            <div class="flex gap-3">
-              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Saqlash</button>
-              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-xs">Bekor qilish</button>
-            </div>
-            <p id="formMsg" class="text-xs text-sky-400"></p>
-          </form>
-        </div>
-        <div class="panel p-6">
-          <div id="listBox" class="divide-y divide-slate-800"></div>
         </div>
       </div>
 
@@ -460,10 +460,11 @@
       });
     }
 
-    // Projects
+    // Projects (Loyiha yuklash)
     $("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
       $("saveBtn").disabled = true;
+      $("formMsg").textContent = "Bulutga yuklanmoqda…";
       try {
         let imageUrl = null;
         const file = $("image").files[0];
@@ -486,7 +487,7 @@
         if (imageUrl) payload.image_url = imageUrl;
         const res = editId ? await db.from("projects").update(payload).eq("id", id) : await db.from("projects").insert({ ...payload, id });
         if (res.error) throw res.error;
-        $("formMsg").textContent = "Saqlandi!";
+        $("formMsg").textContent = "Loyiha muvaffaqiyatli yuklandi!";
         $("projectForm").reset();
         $("editId").value = "";
         loadProjectsList();
@@ -501,11 +502,18 @@
       const box = $("listBox");
       const { data } = await db.from("projects").select("*").order("created_at", { ascending: false });
       const list = data || [];
+      if (!list.length) {
+        box.innerHTML = `<p class="py-4 text-xs text-slate-400">Hozircha loyiha yuklanmagan.</p>`;
+        return;
+      }
       box.innerHTML = list.map(p => `
         <div class="py-3 flex items-center justify-between gap-3">
-          <div>
-            <strong class="text-sm text-white">${esc(p.title)}</strong>
-            <span class="text-xs text-slate-400 ml-2">${esc(p.tech || "")}</span>
+          <div class="flex items-center gap-3">
+            ${p.image_url ? `<img src="${esc(p.image_url)}" class="w-14 h-10 rounded-lg object-cover bg-slate-800">` : ""}
+            <div>
+              <strong class="text-sm text-white">${esc(p.title)}</strong>
+              <span class="text-xs text-slate-400 ml-2">${esc(p.tech || "")}</span>
+            </div>
           </div>
           <button data-del-p="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
         </div>
