@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>F5 Admin — Rahbar Kabineti, Xodim Bo‘lish Testi va Boshqaruv</title>
+  <title>F5 Admin — Jamoa Paneli va Parolli Rahbar Kabineti</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,11 +19,11 @@
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .panel {
-      background: rgba(11, 18, 36, 0.86);
+      background: rgba(11, 18, 36, 0.88);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: 18px;
-      box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.85);
     }
   </style>
 </head>
@@ -38,21 +38,24 @@
           <span class="bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black text-sm">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Rahbar & Jamoa ERP</span>
+        <span id="modeBadge" class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Jamoa Ishchi Paneli</span>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button type="button" id="openBecomeStaffModalBtn" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 hover:opacity-95 transition">
           Xodim bo‘lish (Test)
+        </button>
+        <button type="button" id="openRahbarAuthBtn" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/25 transition">
+          🔒 Rahbar Kabineti
         </button>
         <a href="index.html" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">Asosiy sayt ↗</a>
         <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700/80 transition">Chiqish</button>
       </div>
     </header>
 
-    <!-- Login -->
+    <!-- 1. SUPABASE LOGIN -->
     <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-10">
       <p class="text-[11px] font-bold tracking-widest uppercase text-sky-400 mb-1">F5 DIGITAL STUDIO</p>
-      <h1 class="text-2xl font-extrabold text-white mb-1.5">Rahbar va Admin kirishi</h1>
+      <h1 class="text-2xl font-extrabold text-white mb-1.5">Panelga kirish</h1>
       <p class="text-xs text-slate-400 mb-6">Supabase akkauntingiz email va paroli bilan kiring.</p>
       <form id="loginForm" class="space-y-4">
         <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white focus:outline-none focus:border-sky-400">
@@ -62,97 +65,60 @@
       </form>
     </section>
 
-    <!-- Dashboard -->
+    <!-- 2. XODIMLAR ISHCHI PANELI (RAHBAR KARTOSHKASI VA ULUSHI BU YERDA KO'RINMAYDI) -->
     <section id="dashView" class="hidden space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 tabular-nums">
         <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Kelishilgan tushum</p>
-          <p id="statTotalMoney" class="text-2xl font-extrabold text-white mt-1.5">$0</p>
+          <p class="text-xs text-slate-400 font-medium">Faol vazifalar</p>
+          <p id="statActiveTasks" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
         </div>
         <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Kassaga tushgan mablag‘</p>
-          <p id="statPaidMoney" class="text-2xl font-extrabold text-emerald-400 mt-1.5">$0</p>
+          <p class="text-xs text-slate-400 font-medium">Bajarilgan vazifalar</p>
+          <p id="statDoneTasks" class="text-2xl font-extrabold text-emerald-400 mt-1.5">0</p>
         </div>
-        <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Jami kirishlar</p>
-          <p id="statTotalVisits" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
-        </div>
-        <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Bugungi kirishlar</p>
-          <p id="statTodayVisits" class="text-2xl font-extrabold text-amber-400 mt-1.5">0</p>
+        <div class="panel p-5 col-span-2 lg:col-span-1">
+          <p class="text-xs text-slate-400 font-medium">Xodimlar yo‘nalishlari</p>
+          <p id="statStaffCount" class="text-2xl font-extrabold text-amber-400 mt-1.5">0 / 5</p>
         </div>
       </div>
 
-      <!-- Tabs -->
+      <!-- Xodimlar tablari -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3.5">
-        <button data-tab="rahbarTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Rahbar Kabineti</button>
+        <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Vazifalar</button>
         <button data-tab="staffTestTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodim Bo‘lish (Test)</button>
-        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodimlar & Ulushlar</button>
+        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodimlar Ro‘yxati</button>
         <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Loyiha Yuklash & Sotuv</button>
-        <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Buyurtmalar & Moliya</button>
-        <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Vazifalar</button>
-        <button data-tab="trafficTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Kirish Hisoboti</button>
-        <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Mijozlar (Gmail)</button>
         <button data-tab="reviewsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Sharhlar</button>
-        <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Telegram Bot</button>
       </div>
 
-      <!-- TAB 0: RAHBAR KABINETI (TESTSIZ XODIM QO'SHISH + RAHBAR ULUSHI + TEST NATIJALARI) -->
-      <div id="rahbarTab" class="tab-content space-y-6">
-        <div class="panel p-6 sm:p-7 border-sky-400/25 space-y-5 tabular-nums">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+      <!-- TAB: VAZIFALAR -->
+      <div id="tasksTab" class="tab-content space-y-4">
+        <div class="panel p-6 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full">Boshqaruv Markazi</span>
-              <h2 class="text-xl font-extrabold text-white mt-2">Rahbar Kabineti</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Rahbar sifatida testsiz xodim qo‘shing, jamoa tarkibini boshqaring va nomzodlar test natijalarini kuzating.</p>
+              <h2 class="text-lg font-bold text-white">Yo‘nalishlar bo‘yicha ishchi vazifalar</h2>
+              <p class="text-xs text-slate-400 mt-0.5">O‘z yo‘nalishingizga tushgan vazifalar holatini yangilang.</p>
             </div>
-            <div id="rahbarSummaryCard" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-right">
-              <p class="text-[11px] text-slate-400">Rahbar hisoblangan ulushi</p>
-              <p id="rahbarShareMoney" class="text-xl font-extrabold text-emerald-400">$0.0</p>
-            </div>
+            <select id="roleFilterSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+              <option value="">Barcha xodim yo‘nalishlari</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Telegram Bot Developer">Telegram Bot Developer</option>
+              <option value="QA & DevOps Engineer">QA & DevOps Engineer</option>
+            </select>
           </div>
-
-          <!-- Rahbar tomonidan TESTSIZ to'g'ridan-to'g'ri xodim qo'shish -->
-          <div class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-4">
-            <h3 class="text-sm font-bold text-sky-400">+ Rahbar tomonidan xodim qo‘shish (Testsiz)</h3>
-            <form id="directAddStaffForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <select id="directRoleSelect" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold">
-                <option value="r1">Rahbar — Project Manager</option>
-                <option value="r2">UI/UX Designer</option>
-                <option value="r3" selected>Frontend Developer</option>
-                <option value="r4">Backend Developer</option>
-                <option value="r5">Telegram Bot Developer</option>
-                <option value="r6">QA & DevOps Engineer</option>
-              </select>
-              <input id="directStaffName" required placeholder="Xodim ismi *" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-              <input id="directStaffContact" required placeholder="@username yoki tel *" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-              <input id="directStaffChatId" placeholder="Telegram Chat ID" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-sky-300">
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs hover:opacity-95 transition">
-                Testsiz qo‘shish
-              </button>
-            </form>
-            <p id="directStaffMsg" class="text-xs text-emerald-400"></p>
-          </div>
-
-          <!-- Nomzodlar test natijalari -->
-          <div class="space-y-3">
-            <h3 class="text-sm font-bold text-white">Nomzodlar test natijalari (O‘tish: 16 / 20)</h3>
-            <div id="candidateResultsBox" class="divide-y divide-slate-800/80 text-xs">
-              <p class="py-4 text-slate-400">Yuklanmoqda…</p>
-            </div>
-          </div>
+          <div id="tasksBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
-      <!-- TAB 1: XODIM BO'LISH (6 YO'NALISH x 20 SAVOL, INTERFAOL TEST) -->
+      <!-- TAB: XODIM BO'LISH (6 YO'NALISH x 20 SAVOL) -->
       <div id="staffTestTab" class="tab-content hidden space-y-6">
         <div class="panel p-6 sm:p-8 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">6 Yo‘nalish × 20 Savol · O‘tish: 16/20</span>
-              <h2 class="text-xl font-extrabold text-white mt-2">Xodim bo‘lish — Kirish Testi</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Yo‘nalishni tanlang va "Xodim bo‘lish" tugmasini bosing — 20 ta savol chiqadi. 16 ta to‘g‘ri yechsangiz xodim bo‘lasiz.</p>
-            </div>
+          <div class="border-b border-slate-800/80 pb-4">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">6 Yo‘nalish × 20 Savol · O‘tish: 16/20</span>
+            <h2 class="text-xl font-extrabold text-white mt-2">Xodim bo‘lish — Kirish Testi</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Yo‘nalishni tanlang va 20 ta savolni yeching. Kamida 16 ta to‘g‘ri javob topsangiz jamoaga xodim sifatida qo‘shilasiz.</p>
           </div>
 
           <div id="adminTestSetup" class="space-y-4">
@@ -160,12 +126,12 @@
               <input id="admTestName" placeholder="Nomzod ismi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
               <input id="admTestContact" placeholder="@username yoki tel *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
               <select id="admTestRole" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
-                <option value="r1">Rahbar — Project Manager (20 savol)</option>
                 <option value="r2">UI/UX Designer (20 savol)</option>
                 <option value="r3">Frontend Developer (20 savol)</option>
                 <option value="r4">Backend Developer (20 savol)</option>
                 <option value="r5">Telegram Bot Developer (20 savol)</option>
                 <option value="r6">QA & DevOps Engineer (20 savol)</option>
+                <option value="r1">Rahbar — Project Manager (20 savol)</option>
               </select>
               <button type="button" id="admStartBecomeStaffBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs hover:opacity-95 transition">
                 Xodim bo‘lish (Testni ochish) →
@@ -185,9 +151,7 @@
                 <button type="button" id="admCancelQuizBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Bekor qilish</button>
               </div>
             </div>
-
             <div id="admQuestionsBox" class="space-y-3"></div>
-
             <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm">
               Testni yakunlash va natijani tekshirish
             </button>
@@ -197,17 +161,18 @@
         </div>
       </div>
 
-      <!-- TAB 2: TEAM & SHARES -->
+      <!-- TAB: XODIMLAR RO'YXATI (RAHBAR BU YERDA KO'RINMAYDI) -->
       <div id="teamTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 space-y-5">
-          <h2 class="text-lg font-bold text-white">Xodimlar yo‘nalishi, ulushi va shaxsiy Telegram ID</h2>
-          <div id="teamEditor" class="grid md:grid-cols-2 gap-4"></div>
-          <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm">Xodimlarni saqlash</button>
-          <p id="teamMsg" class="text-xs text-emerald-400"></p>
+        <div class="panel p-6 sm:p-7 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Jamoa xodimlari</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Yo‘nalishlar bo‘yicha xodimlar ro‘yxati.</p>
+          </div>
+          <div id="teamStaffList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </div>
 
-      <!-- TAB 3: PROJECTS & STORE -->
+      <!-- TAB: LOYIHA YUKLASH & SOTUV -->
       <div id="projectsTab" class="tab-content hidden space-y-6">
         <div class="panel p-6 sm:p-7">
           <h2 id="formTitle" class="text-lg font-bold text-white mb-1">Yangi loyiha yuklash yoki sotuvga chiqarish</h2>
@@ -244,77 +209,137 @@
         </div>
       </div>
 
-      <!-- TAB 4: ORDERS & FINANCE -->
-      <div id="ordersTab" class="tab-content hidden space-y-4">
-        <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-4">Buyurtmalar va moliyaviy hisob-kitob</h2>
-          <div id="ordersBox" class="divide-y divide-slate-800/80"></div>
-        </div>
-      </div>
-
-      <!-- TAB 5: TASKS -->
-      <div id="tasksTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-white">Yo‘nalishlar bo‘yicha vazifalar</h2>
-            <select id="roleFilterSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
-              <option value="">Barcha yo‘nalishlar</option>
-              <option value="Rahbar — Project Manager">Rahbar — Project Manager</option>
-              <option value="UI/UX Designer">UI/UX Designer</option>
-              <option value="Frontend Developer">Frontend Developer</option>
-              <option value="Backend Developer">Backend Developer</option>
-              <option value="Telegram Bot Developer">Telegram Bot Developer</option>
-              <option value="QA & DevOps Engineer">QA & DevOps Engineer</option>
-            </select>
-          </div>
-          <div id="tasksBox" class="divide-y divide-slate-800/80"></div>
-        </div>
-      </div>
-
-      <!-- TAB 6: TRAFFIC -->
-      <div id="trafficTab" class="tab-content hidden space-y-5">
-        <div class="panel p-6 sm:p-7 space-y-5 tabular-nums">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-white">Saytga kirganlar bo‘yicha hisobot</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Jami tashriflar, noyob foydalanuvchilar va bugungi faollik.</p>
-            </div>
-            <button type="button" id="copyTrafficReportBtn" class="px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-400 hover:text-slate-950 text-sky-300 text-xs font-bold transition">
-              Hisobot matnini nusxalash
-            </button>
-          </div>
-          <div id="trafficSummaryBox" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200"></div>
-          <div id="recentVisitsBox" class="divide-y divide-slate-800/80 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- TAB 7: CLIENTS -->
-      <div id="clientsTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-4">Gmail profili orqali buyurtma bergan mijozlar</h2>
-          <div id="clientsBox" class="divide-y divide-slate-800/80"></div>
-        </div>
-      </div>
-
-      <!-- TAB 8: REVIEWS -->
+      <!-- TAB: SHARHLAR -->
       <div id="reviewsTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-4">Mijozlar yuborgan sharhlar</h2>
           <div id="reviewsBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
+    </section>
 
-      <!-- TAB 9: SETTINGS -->
-      <div id="settingsTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 max-w-xl space-y-4">
-          <h2 class="text-lg font-bold text-white">Telegram Bot xabarnomalarini ulash</h2>
-          <input id="tgToken" placeholder="Bot Token (123456789:AAH...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-          <input id="tgChatId" placeholder="Asosiy Rahbar/Guruh Chat ID (-100...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-          <button id="saveSettingsBtn" class="px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm">Sozlamalarni saqlash</button>
-          <p id="settingsMsg" class="text-xs text-emerald-400"></p>
+    <!-- 3. PAROLLIK RAHBAR KABINETI (SHU ADMIN.HTML ICHIDA) -->
+    <section id="rahbarSection" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 panel p-5 border-emerald-400/25">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">Maxfiy Rahbar Kabineti</span>
+          <h2 class="text-xl font-extrabold text-white mt-1">Rahbar Boshqaruv Markazi</h2>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="backToStaffPanelBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700">← Xodimlar paneliga qaytish</button>
+          <button type="button" id="lockRahbarBtn" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-xs font-bold text-rose-300 hover:text-white">Rahbarni qulflash</button>
         </div>
       </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400">Kelishilgan tushum</p>
+          <p id="rStatTotal" class="text-2xl font-extrabold text-white mt-1.5">$0</p>
+        </div>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400">Kassaga tushgan mablag‘</p>
+          <p id="rStatPaid" class="text-2xl font-extrabold text-emerald-400 mt-1.5">$0</p>
+        </div>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400">Rahbar ulushi</p>
+          <p id="rStatLeaderShare" class="text-2xl font-extrabold text-amber-400 mt-1.5">$0.0</p>
+        </div>
+        <div class="panel p-5">
+          <p class="text-xs text-slate-400">Jami sayt kirishlari</p>
+          <p id="rStatVisits" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
+        </div>
+      </div>
+
+      <!-- Rahbar tomonidan TESTSIZ xodim qo'shish -->
+      <div class="panel p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-white">+ Testsiz xodim qo‘shish yoki yo‘nalishga biriktirish</h3>
+        <form id="directAddStaffForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <select id="directRoleSelect" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+            <option value="r1">Rahbar — Project Manager</option>
+            <option value="r2">UI/UX Designer</option>
+            <option value="r3" selected>Frontend Developer</option>
+            <option value="r4">Backend Developer</option>
+            <option value="r5">Telegram Bot Developer</option>
+            <option value="r6">QA & DevOps Engineer</option>
+          </select>
+          <input id="directStaffName" required placeholder="Ism familiya *" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+          <input id="directStaffContact" required placeholder="@username yoki tel *" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+          <input id="directStaffChatId" placeholder="Telegram Chat ID" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300">
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs">
+            Testsiz qo‘shish
+          </button>
+        </form>
+        <p id="directAddMsg" class="text-xs text-emerald-400"></p>
+      </div>
+
+      <!-- Barcha yo'nalishlar, foiz ulushlari va Telegram ID -->
+      <div class="panel p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-white">Yo‘nalishlar, foiz ulushlari va shaxsiy Telegram ID</h3>
+        <div id="rahbarTeamEditor" class="grid md:grid-cols-2 gap-4"></div>
+        <button id="saveRahbarTeamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm">Ulushlar va jamoani saqlash</button>
+        <p id="rahbarTeamMsg" class="text-xs text-emerald-400"></p>
+      </div>
+
+      <!-- Buyurtmalar va moliya -->
+      <div class="panel p-6 space-y-4">
+        <h3 class="text-base font-extrabold text-white">Buyurtmalar va moliyaviy hisob-kitob</h3>
+        <div id="rahbarOrdersBox" class="divide-y divide-slate-800/80"></div>
+      </div>
+
+      <!-- Test natijalari + Kirishlar hisoboti + Promokodlar + Telegram hisobot -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="panel p-6 space-y-3">
+          <h3 class="text-base font-extrabold text-white">Nomzodlar test natijalari (16/20 o‘tish)</h3>
+          <div id="rahbarTestResults" class="divide-y divide-slate-800/80 text-xs max-h-80 overflow-y-auto"></div>
+        </div>
+
+        <div class="panel p-6 space-y-4 tabular-nums">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white">Kirishlar hisoboti & Telegram hisobot</h3>
+            <button type="button" id="sendTgDigestBtn" class="px-3.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">
+              Telegram’ga yuborish
+            </button>
+          </div>
+          <div id="rahbarTrafficBox" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-1"></div>
+          <p id="tgDigestMsg" class="text-xs text-emerald-400"></p>
+
+          <div class="pt-2 border-t border-slate-800 space-y-2.5">
+            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Promokodlar / Chegirmalar</h4>
+            <form id="promoForm" class="flex gap-2">
+              <input id="promoCodeInput" required placeholder="KOD (masalan: F5START)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white uppercase">
+              <input id="promoDiscInput" type="number" min="1" max="90" required placeholder="% chegirma" class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-emerald-300">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">Qo‘shish</button>
+            </form>
+            <div id="promoListBox" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telegram bot sozlamalari -->
+      <div class="panel p-6 max-w-xl space-y-3">
+        <h3 class="text-base font-extrabold text-white">Telegram Bot Sozlamalari</h3>
+        <input id="rTgToken" placeholder="Bot Token (123456:ABC...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        <input id="rTgChatId" placeholder="Rahbar/Guruh Chat ID" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        <button id="rSaveTgBtn" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Bot sozlamasini saqlash</button>
+        <p id="rTgMsg" class="text-xs text-emerald-400"></p>
+      </div>
     </section>
+  </div>
+
+  <!-- RAHBAR PAROL MODALI -->
+  <div id="rahbarPassModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel max-w-sm w-full p-6 border border-emerald-400/35 space-y-4">
+      <h3 class="text-lg font-extrabold text-white">🔒 Rahbar Kabineti paroli</h3>
+      <p class="text-xs text-slate-400">Rahbar bo‘limini ochish uchun parolni kiriting.</p>
+      <form id="rahbarPassModalForm" class="space-y-3">
+        <input id="rahbarPassModalInput" type="password" required placeholder="Parol..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Ochish</button>
+          <button type="button" id="closeRahbarPassModal" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs text-slate-300">Bekor</button>
+        </div>
+        <p id="rahbarPassModalErr" class="text-xs text-rose-400"></p>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL: "XODIM BO'LISH" TEZKOR TEST OYNASI -->
@@ -330,12 +355,12 @@
         <input id="mTestName" placeholder="Ism va familiyangiz *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
         <input id="mTestContact" placeholder="@username yoki telefon *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
         <select id="mTestRole" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
-          <option value="r1">Rahbar — Project Manager (20 savol)</option>
           <option value="r2">UI/UX Designer (20 savol)</option>
           <option value="r3">Frontend Developer (20 savol)</option>
           <option value="r4">Backend Developer (20 savol)</option>
           <option value="r5">Telegram Bot Developer (20 savol)</option>
           <option value="r6">QA & DevOps Engineer (20 savol)</option>
+          <option value="r1">Rahbar — Project Manager (20 savol)</option>
         </select>
         <button type="button" id="mStartQuizBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs">
           Test savollarini chiqarish (20 ta) →
@@ -359,6 +384,10 @@
     const SUPABASE_KEY = "sb_publishable_yiLVwibM-cGWoCIgAdBEgw_8QxwXNpx";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Rahbar kabineti paroli (xohlaganingizga o'zgartiring)
+    const RAHBAR_PASSCODE = "F5-RAHBAR-2026";
+    const RAHBAR_UNLOCK_KEY = "f5_rahbar_unlocked_v1";
+
     const ROLE_META = {
       r1: { title: "Rahbar — Project Manager", desc: "Jamoani boshqaradi, mijozlar bilan gaplashadi.", share: 20, sort: 1 },
       r2: { title: "UI/UX Designer", desc: "Sayt, dizayn va taqdimotlarni tayyorlaydi.", share: 15, sort: 2 },
@@ -368,39 +397,34 @@
       r6: { title: "QA & DevOps Engineer", desc: "Testlash, sozlash va deploy jarayonini boshqaradi.", share: 10, sort: 6 }
     };
 
-    const DEFAULT_ROLES = Object.entries(ROLE_META).map(([id, m]) => ({
-      id, role_title: m.title, role_desc: m.desc, member_name: "", member_contact: "", tg_chat_id: "", share_percent: m.share, sort_order: m.sort
-    }));
-
-    // 6 ta yo'nalish x 20 savol = 120 savol
     const QUESTION_BANK = {
       r1: Array.from({ length: 20 }, (_, i) => ({
-        q: `Project Manager savol #${i + 1}: Loyiha rejasida "${["TZ aniqlash", "MVP chiqarish", "Muddat nazorati", "Vazifa taqsimlash", "Mijoz bilan aloqa", "Risk boshqaruvi"][i % 6]}" bosqichida eng to‘g‘ri qaror qaysi?`,
+        q: `Project Manager savol #${i + 1}: "${["TZ aniqlash", "MVP chiqarish", "Muddat nazorati", "Vazifa taqsimlash", "Mijoz bilan aloqa", "Risk boshqaruvi"][i % 6]}" bosqichida eng to‘g‘ri qaror qaysi?`,
         o: ["Talab va muddatni aniq belgilab, mas’ul xodimga topshirish", "Rejasiz ish boshlash", "Xabarsiz qoldirish"],
         a: 0
       })),
       r2: Array.from({ length: 20 }, (_, i) => ({
-        q: `UI/UX savol #${i + 1}: Interfeysda "${["Kontrast", "8pt Grid", "CTA tugma", "Mobil moslashuv", "Tipografiya", "Bo‘shliq (Whitespace)"][i % 6]}" qoidasiga ko‘ra nima qilinadi?`,
-        o: ["Foydalanuvchiga tushunarli, tartibli va o‘qilishi oson ko‘rinish beriladi", "Tartibsiz ranglar qo‘llanadi", "Matn o‘qib bo‘lmaydigan darajada kichiklashtiriladi"],
+        q: `UI/UX savol #${i + 1}: "${["Kontrast", "8pt Grid", "CTA tugma", "Mobil moslashuv", "Tipografiya", "Bo‘shliq (Whitespace)"][i % 6]}" qoidasiga ko‘ra nima qilinadi?`,
+        o: ["Foydalanuvchiga tushunarli, tartibli va o‘qilishi oson ko‘rinish beriladi", "Tartibsiz ranglar qo‘llanadi", "Matn juda mayda qilinadi"],
         a: 0
       })),
       r3: Array.from({ length: 20 }, (_, i) => ({
-        q: `Frontend savol #${i + 1}: Web interfeysda "${["Semantik HTML", "Flexbox/Grid", "async/await", "XSS himoya", "DOM hodisa", "Responsive"][i % 6]}" bilan ishlashda qaysi yondashuv to‘g‘ri?`,
+        q: `Frontend savol #${i + 1}: "${["Semantik HTML", "Flexbox/Grid", "async/await", "XSS himoya", "DOM hodisa", "Responsive"][i % 6]}" bilan ishlashda qaysi yondashuv to‘g‘ri?`,
         o: ["Toza kod, xavfsiz ma’lumot chiqarish va barcha ekranlarga moslash", "Global o‘zgaruvchilarni tartibsiz ko‘paytirish", "Xatolarni e’tiborsiz qoldirish"],
         a: 0
       })),
       r4: Array.from({ length: 20 }, (_, i) => ({
-        q: `Backend savol #${i + 1}: Ma’lumotlar bazasi va API da "${["PRIMARY KEY", "FOREIGN KEY", "RLS siyosati", "Index", "REST metodlar", "Xavfsizlik"][i % 6]}" qanday qo‘llaniladi?`,
+        q: `Backend savol #${i + 1}: "${["PRIMARY KEY", "FOREIGN KEY", "RLS siyosati", "Index", "REST metodlar", "Xavfsizlik"][i % 6]}" qanday qo‘llaniladi?`,
         o: ["Ma’lumotlar yaxlitligi, tezligi va kirish huquqini aniq boshqarish uchun", "Jadvalni himoyasiz ochiq qoldirish uchun", "Keraksiz nusxa ko‘paytirish uchun"],
         a: 0
       })),
       r5: Array.from({ length: 20 }, (_, i) => ({
-        q: `Telegram Bot savol #${i + 1}: Bot yaratishda "${["BotFather token", "sendMessage", "Inline tugma", "Webhook/Polling", "FSM holati", "Xato ushlash"][i % 6]}" qanday ishlatiladi?`,
+        q: `Telegram Bot savol #${i + 1}: "${["BotFather token", "sendMessage", "Inline tugma", "Webhook/Polling", "FSM holati", "Xato ushlash"][i % 6]}" qanday ishlatiladi?`,
         o: ["Tokenni xavfsiz saqlab, foydalanuvchi oqimini va javoblarni barqaror boshqarish uchun", "Tokenni ochiq kodda tarqatish uchun", "Xatolarni ushlamasdan botni to‘xtatish uchun"],
         a: 0
       })),
       r6: Array.from({ length: 20 }, (_, i) => ({
-        q: `QA & DevOps savol #${i + 1}: Chiqarishdan oldin "${["Smoke test", "Regression test", "HTTPS/SSL", "Bug report", "CI/CD", "Kesh/Deploy"][i % 6]}" tekshiruvida nima qilinadi?`,
+        q: `QA & DevOps savol #${i + 1}: "${["Smoke test", "Regression test", "HTTPS/SSL", "Bug report", "CI/CD", "Kesh/Deploy"][i % 6]}" tekshiruvida nima qilinadi?`,
         o: ["Asosiy oqimlar va xavfsizlikni sinab, aniqlangan xatolarni batafsil qayd etish", "Tekshiruvsiz to‘g‘ridan-to‘g‘ri uzish", "Xatolarni yashirish"],
         a: 0
       }))
@@ -411,11 +435,13 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
-    let totalPaidPool = 0;
     let adminProjectsCache = [];
     let allTasksCache = [];
+    let currentTeam = [];
+    let paidPool = 0;
+    let digestSummary = "";
     let realtimeInitialized = false;
-    let latestReportText = "";
+    let rahbarActiveMode = false;
 
     function pushAdminAlert(title, detail) {
       const stack = $("adminToastStack");
@@ -430,77 +456,72 @@
         <p class="text-slate-200">${esc(detail)}</p>
       `;
       stack.prepend(el);
-      setTimeout(() => { if (el.parentNode) el.remove(); }, 7000);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 6500);
     }
 
-    function openTabById(tabId) {
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        const active = b.dataset.tab === tabId;
-        b.className = active
-          ? "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition"
-          : "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition";
-      });
-      document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
-      $(tabId)?.classList.remove("hidden");
+    function applyViewMode(isLoggedIn) {
+      $("loginView").classList.toggle("hidden", isLoggedIn);
+      $("logoutBtn").classList.toggle("hidden", !isLoggedIn);
+      if (!isLoggedIn) {
+        $("dashView").classList.add("hidden");
+        $("rahbarSection").classList.add("hidden");
+        return;
+      }
+      const unlocked = sessionStorage.getItem(RAHBAR_UNLOCK_KEY) === "1";
+      const showRahbar = rahbarActiveMode && unlocked;
+      $("rahbarSection").classList.toggle("hidden", !showRahbar);
+      $("dashView").classList.toggle("hidden", showRahbar);
+      $("modeBadge").textContent = showRahbar ? "Rahbar Kabineti (Parolli)" : "Jamoa Ishchi Paneli";
+      if (showRahbar) loadAllRahbarData();
     }
+
+    $("openRahbarAuthBtn").onclick = () => {
+      if (sessionStorage.getItem(RAHBAR_UNLOCK_KEY) === "1") {
+        rahbarActiveMode = true;
+        applyViewMode(true);
+      } else {
+        $("rahbarPassModalInput").value = "";
+        $("rahbarPassModalErr").textContent = "";
+        $("rahbarPassModal").classList.remove("hidden");
+      }
+    };
+
+    $("closeRahbarPassModal").onclick = () => $("rahbarPassModal").classList.add("hidden");
+
+    $("rahbarPassModalForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if ($("rahbarPassModalInput").value.trim() === RAHBAR_PASSCODE) {
+        sessionStorage.setItem(RAHBAR_UNLOCK_KEY, "1");
+        rahbarActiveMode = true;
+        $("rahbarPassModal").classList.add("hidden");
+        applyViewMode(true);
+      } else {
+        $("rahbarPassModalErr").textContent = "Rahbar paroli noto‘g‘ri!";
+      }
+    });
+
+    $("backToStaffPanelBtn").onclick = () => {
+      rahbarActiveMode = false;
+      applyViewMode(true);
+    };
+
+    $("lockRahbarBtn").onclick = () => {
+      sessionStorage.removeItem(RAHBAR_UNLOCK_KEY);
+      rahbarActiveMode = false;
+      applyViewMode(true);
+    };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => openTabById(btn.dataset.tab);
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition";
+        });
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition";
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+      };
     });
 
-    // Rahbar tomonidan TESTSIZ to'g'ridan-to'g'ri xodim qo'shish
-    $("directAddStaffForm")?.addEventListener("submit", async e => {
-      e.preventDefault();
-      const roleId = $("directRoleSelect").value;
-      const meta = ROLE_META[roleId];
-      const name = $("directStaffName").value.trim();
-      const contact = $("directStaffContact").value.trim();
-      const chatId = $("directStaffChatId").value.trim();
-
-      const { error } = await db.from("team_members").upsert({
-        id: roleId,
-        role_title: meta.title,
-        role_desc: meta.desc,
-        member_name: name,
-        member_contact: contact,
-        tg_chat_id: chatId,
-        share_percent: meta.share,
-        sort_order: meta.sort
-      });
-
-      $("directStaffMsg").textContent = error
-        ? "Xatolik: " + error.message
-        : `${name} testsiz "${meta.title}" yo‘nalishiga xodim sifatida qo‘shildi!`;
-      $("directAddStaffForm").reset();
-      loadTeamEditor();
-    });
-
-    // Nomzodlar test natijalari (Rahbar kabinetida)
-    async function loadCandidateResults() {
-      const box = $("candidateResultsBox");
-      if (!box) return;
-      try {
-        const { data } = await db.from("candidate_tests").select("*").order("created_at", { ascending: false }).limit(30);
-        const list = data || [];
-        box.innerHTML = list.length ? list.map(c => `
-          <div class="py-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <strong class="text-white">${esc(c.candidate_name)}</strong>
-              <span class="text-sky-400 ml-2">${esc(c.role_title)}</span>
-              <span class="text-slate-400 ml-2">(${esc(c.candidate_contact)})</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="font-extrabold ${c.passed ? "text-emerald-400" : "text-rose-400"}">${c.score} / ${c.total_questions || 20}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.passed ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
-                ${c.passed ? "Qabul qilindi" : "O‘tolmadi"}
-              </span>
-            </div>
-          </div>
-        `).join("") : `<p class="py-4 text-slate-400">Hozircha test topshirgan nomzodlar yo‘q.</p>`;
-      } catch {}
-    }
-
-    // Test yechish va 16+ ballda avtomatik xodim qilish funksiyasi
     function renderQuestionsInto(containerEl, questions, prefix) {
       containerEl.innerHTML = questions.map((item, idx) => `
         <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
@@ -547,26 +568,20 @@
             share_percent: meta.share,
             sort_order: meta.sort
           });
-          loadTeamEditor();
+          loadStaffOnlyList();
         }
-        loadCandidateResults();
       } catch {}
 
       return { score, passed };
     }
 
-    // Admin ichidagi "Xodim bo‘lish" testi
     let admActiveCand = null;
     let admActiveQs = [];
-
     $("admStartBecomeStaffBtn")?.addEventListener("click", () => {
       const name = $("admTestName").value.trim();
       const contact = $("admTestContact").value.trim();
       const roleId = $("admTestRole").value;
-      if (!name || !contact) {
-        $("admTestSetupMsg").textContent = "Ism va aloqa ma’lumotini kiriting.";
-        return;
-      }
+      if (!name || !contact) { $("admTestSetupMsg").textContent = "Ism va aloqa ma’lumotini kiriting."; return; }
       $("admTestSetupMsg").textContent = "";
       admActiveCand = { name, contact, roleId, roleTitle: ROLE_META[roleId].title };
       admActiveQs = QUESTION_BANK[roleId];
@@ -599,32 +614,24 @@
       const box = $("admQuizResultBox");
       box.classList.remove("hidden");
       box.innerHTML = passed
-        ? `<p class="text-lg font-extrabold text-emerald-400">✅ Tabriklaymiz! ${score} / 20 — Xodim bo‘ldi!</p><p class="text-xs text-slate-300">${esc(admActiveCand.name)} "${esc(admActiveCand.roleTitle)}" yo‘nalishiga xodim sifatida qo‘shildi.</p><button type="button" onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">Yangi test</button>`
-        : `<p class="text-lg font-extrabold text-rose-400">❌ Natija: ${score} / 20 — Xodim bo‘la olmadi</p><p class="text-xs text-slate-300">Xodim bo‘lish uchun kamida 16 ta to‘g‘ri javob kerak.</p><button type="button" onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">Qayta urinish</button>`;
+        ? `<p class="text-lg font-extrabold text-emerald-400">✅ Tabriklaymiz! ${score} / 20 — Xodim bo‘ldi!</p><p class="text-xs text-slate-300">${esc(admActiveCand.name)} "${esc(admActiveCand.roleTitle)}" yo‘nalishiga qo‘shildi.</p>`
+        : `<p class="text-lg font-extrabold text-rose-400">❌ Natija: ${score} / 20 — Xodim bo‘la olmadi</p><p class="text-xs text-slate-300">Kamida 16 ta to‘g‘ri javob kerak.</p>`;
     });
 
-    // Modal "Xodim bo‘lish" tugmasi (headerdagi)
     let mActiveCand = null;
     let mActiveQs = [];
-
     $("openBecomeStaffModalBtn")?.addEventListener("click", () => {
       $("becomeStaffModal").classList.remove("hidden");
       $("modalTestSetup").classList.remove("hidden");
       $("mQuizForm").classList.add("hidden");
       $("mQuizResult").classList.add("hidden");
     });
-    $("closeBecomeStaffModal")?.addEventListener("click", () => {
-      $("becomeStaffModal").classList.add("hidden");
-    });
-
+    $("closeBecomeStaffModal")?.addEventListener("click", () => $("becomeStaffModal").classList.add("hidden"));
     $("mStartQuizBtn")?.addEventListener("click", () => {
       const name = $("mTestName").value.trim();
       const contact = $("mTestContact").value.trim();
       const roleId = $("mTestRole").value;
-      if (!name || !contact) {
-        $("mTestErr").textContent = "Ism va aloqa ma’lumotini kiriting.";
-        return;
-      }
+      if (!name || !contact) { $("mTestErr").textContent = "Ism va aloqa ma’lumotini kiriting."; return; }
       $("mTestErr").textContent = "";
       mActiveCand = { name, contact, roleId, roleTitle: ROLE_META[roleId].title };
       mActiveQs = QUESTION_BANK[roleId];
@@ -632,7 +639,6 @@
       $("mQuizForm").classList.remove("hidden");
       renderQuestionsInto($("mQuestionsList"), mActiveQs, "m_q");
     });
-
     $("mQuizForm")?.addEventListener("submit", async e => {
       e.preventDefault();
       const { score, passed } = await evaluateAndSaveTest(mActiveCand, mActiveQs, "m_q");
@@ -644,209 +650,35 @@
         : `<p class="text-base font-extrabold text-rose-400">❌ ${score} / 20 — O‘tolmadingiz</p><p class="text-xs text-slate-300">Kamida 16 ta to‘g‘ri javob talab qilinadi.</p>`;
     });
 
-    // Kirish hisoboti
-    async function loadTrafficReport() {
-      const sumBox = $("trafficSummaryBox");
-      const listBox = $("recentVisitsBox");
-      if (!sumBox || !listBox) return;
+    // Xodimlar ro'yxati (r1 Rahbar bu yerda ko'rinmaydi)
+    async function loadStaffOnlyList() {
+      const staffIds = ["r2", "r3", "r4", "r5", "r6"];
+      let list = staffIds.map(id => ({ id, role_title: ROLE_META[id].title, role_desc: ROLE_META[id].desc, member_name: "", member_contact: "" }));
       try {
-        const { data, error } = await db.from("page_views").select("*").order("created_at", { ascending: false }).limit(500);
-        if (error) {
-          sumBox.innerHTML = `<span class="text-amber-300">Kirishlar jadvali: ${esc(error.message)}</span>`;
-          return;
-        }
-        const rows = data || [];
-        const totalVisits = rows.length;
-        const uniqueVisitors = new Set(rows.map(r => r.visitor_id).filter(Boolean)).size;
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const todayRows = rows.filter(r => String(r.created_at || "").slice(0, 10) === todayStr);
-        const todayUnique = new Set(todayRows.map(r => r.visitor_id).filter(Boolean)).size;
-
-        $("statTotalVisits").textContent = totalVisits;
-        $("statTodayVisits").textContent = todayRows.length;
-
-        latestReportText =
-          `F5 Digital Studio — Kirish Hisoboti:\n` +
-          `• Jami kirishlar: ${totalVisits} ta\n` +
-          `• Noyob tashrifchilar: ${uniqueVisitors} ta\n` +
-          `• Bugungi kirishlar: ${todayRows.length} ta (${todayUnique} ta noyob)`;
-
-        sumBox.innerHTML = `
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div><span class="text-slate-400 block text-xs">Jami kirishlar</span><strong class="text-lg text-white">${totalVisits} ta</strong></div>
-            <div><span class="text-slate-400 block text-xs">Noyob tashrifchilar</span><strong class="text-lg text-sky-400">${uniqueVisitors} ta</strong></div>
-            <div><span class="text-slate-400 block text-xs">Bugungi kirishlar</span><strong class="text-lg text-emerald-400">${todayRows.length} ta (${todayUnique} noyob)</strong></div>
-          </div>
-        `;
-        listBox.innerHTML = rows.slice(0, 15).map(r => `
-          <div class="py-2.5 flex items-center justify-between gap-3">
-            <span class="text-slate-300 font-mono text-[11px]">${esc(r.visitor_id || "visitor")}</span>
-            <span class="text-slate-500">${r.created_at ? new Date(r.created_at).toLocaleString("uz-UZ") : ""}</span>
-          </div>
-        `).join("");
-      } catch {}
-    }
-
-    $("copyTrafficReportBtn")?.addEventListener("click", () => {
-      if (!latestReportText) return;
-      navigator.clipboard?.writeText(latestReportText);
-      pushAdminAlert("Hisobot nusxalandi", "Kirishlar hisoboti buferga olindi.");
-    });
-
-    async function checkSession() {
-      const { data } = await db.auth.getSession();
-      const ok = !!data.session;
-      $("loginView").classList.toggle("hidden", ok);
-      $("dashView").classList.toggle("hidden", !ok);
-      $("logoutBtn").classList.toggle("hidden", !ok);
-      if (ok) {
-        await refreshAll();
-        if (!realtimeInitialized) {
-          realtimeInitialized = true;
-          initRealtimeAdmin();
-        }
-      }
-    }
-
-    $("loginForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      $("loginBtn").disabled = true;
-      const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-      $("loginBtn").disabled = false;
-      if (error) { $("loginMsg").textContent = "Email yoki parol noto‘g‘ri."; return; }
-      $("loginMsg").textContent = "";
-      checkSession();
-    });
-
-    $("logoutBtn").onclick = async () => { await db.auth.signOut(); checkSession(); };
-
-    async function loadOrdersList() {
-      const box = $("ordersBox");
-      const cBox = $("clientsBox");
-      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false });
-      const orders = data || [];
-      let totalSum = 0, paidSum = 0;
-      const clientMap = {};
-
-      orders.forEach(o => {
-        totalSum += Number(o.total_amount || 0);
-        paidSum += Number(o.paid_amount || 0);
-        const key = (o.user_email || "").trim().toLowerCase();
-        if (key) {
-          if (!clientMap[key]) clientMap[key] = { email: key, name: o.name, contact: o.contact, count: 0, paid: 0 };
-          clientMap[key].count += 1;
-          clientMap[key].paid += Number(o.paid_amount || 0);
-        }
-      });
-
-      totalPaidPool = paidSum;
-      $("statTotalMoney").textContent = `$${totalSum}`;
-      $("statPaidMoney").textContent = `$${paidSum}`;
-
-      const clients = Object.values(clientMap);
-      cBox.innerHTML = clients.length ? clients.map(cl => `
-        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 tabular-nums">
-          <div>
-            <strong class="text-sm text-white">${esc(cl.name)}</strong>
-            <span class="text-xs text-sky-400 font-semibold ml-2">${esc(cl.email)}</span>
-            <p class="text-xs text-slate-400 mt-0.5">Aloqa: ${esc(cl.contact)} · Zakaslar: <strong class="text-white">${cl.count} ta</strong></p>
-          </div>
-          <div class="text-xs font-bold text-emerald-400">To‘langan: $${cl.paid}</div>
-        </div>
-      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha Gmail manzili bilan zakas bergan mijozlar yo‘q.</p>`;
-
-      box.innerHTML = orders.length ? orders.map(o => `
-        <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 tabular-nums">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${esc(o.tracking_code || "F5")}</span>
-              <strong class="text-sm text-white">${esc(o.name)}</strong>
-              <span class="text-xs text-sky-400 font-semibold">${esc(o.contact)}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300">${esc(o.status)}</span>
-            </div>
-            <p class="text-xs text-slate-300">Yo‘nalish: <strong>${esc(o.service)}</strong></p>
-            ${o.note ? `<p class="text-xs text-slate-400">${esc(o.note)}</p>` : ""}
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <input type="number" min="0" value="${Number(o.total_amount || 0)}" data-tot="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-            <input type="number" min="0" value="${Number(o.paid_amount || 0)}" data-paid="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400">
-            <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Saqlash</button>
-            <button data-done="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Jarayonda</button>
-            <button data-del-ord="${esc(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">✕</button>
-          </div>
-        </div>
-      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar yo‘q.</p>`;
-
-      box.querySelectorAll("[data-save-fin]").forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.saveFin;
-          const tot = Number(box.querySelector(`[data-tot="${id}"]`).value || 0);
-          const paid = Number(box.querySelector(`[data-paid="${id}"]`).value || 0);
-          await db.from("orders").update({ total_amount: tot, paid_amount: paid }).eq("id", id);
-          await loadOrdersList();
-          loadTeamEditor();
-        };
-      });
-      box.querySelectorAll("[data-done]").forEach(b => {
-        b.onclick = async () => { await db.from("orders").update({ status: "Jarayonda" }).eq("id", b.dataset.done); loadOrdersList(); };
-      });
-      box.querySelectorAll("[data-del-ord]").forEach(b => {
-        b.onclick = async () => { if (confirm("Buyurtmani o‘chirasizmi?")) { await db.from("orders").delete().eq("id", b.dataset.delOrd); loadOrdersList(); loadTasksList(); } };
-      });
-    }
-
-    let currentTeam = [];
-    async function loadTeamEditor() {
-      currentTeam = JSON.parse(JSON.stringify(DEFAULT_ROLES));
-      try {
-        const { data } = await db.from("team_members").select("*").order("sort_order", { ascending: true });
+        const { data } = await db.from("team_members").select("*").in("id", staffIds).order("sort_order", { ascending: true });
         if (data && data.length) {
           const map = {};
           data.forEach(d => { map[d.id] = d; });
-          currentTeam = currentTeam.map(r => map[r.id] ? { ...r, ...map[r.id] } : r);
+          list = list.map(item => map[item.id] ? { ...item, ...map[item.id] } : item);
         }
       } catch {}
 
-      const rahbar = currentTeam.find(r => r.id === "r1");
-      const rahbarPct = Number(rahbar?.share_percent || 20);
-      $("rahbarShareMoney").textContent = `$${((totalPaidPool * rahbarPct) / 100).toFixed(1)} (${rahbarPct}%)`;
-
-      $("teamEditor").innerHTML = currentTeam.map((r, idx) => {
-        const pct = Number(r.share_percent || 0);
-        const earned = ((totalPaidPool * pct) / 100).toFixed(1);
-        return `
-          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 tabular-nums">
-            <div class="flex items-center justify-between">
-              <strong class="text-sm text-sky-400">${esc(r.role_title)}</strong>
-              <span class="text-xs font-bold text-emerald-400">Ulush: $${earned}</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <input data-tfield="member_name" data-idx="${idx}" value="${esc(r.member_name || "")}" placeholder="Xodim ismi" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-              <input type="number" min="0" max="100" data-tfield="share_percent" data-idx="${idx}" value="${pct}" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-400 font-bold">
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <input data-tfield="member_contact" data-idx="${idx}" value="${esc(r.member_contact || "")}" placeholder="@username yoki tel" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
-              <input data-tfield="tg_chat_id" data-idx="${idx}" value="${esc(r.tg_chat_id || "")}" placeholder="Shaxsiy Telegram Chat ID" class="px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-xs text-sky-300">
-            </div>
-          </div>
-        `;
-      }).join("");
+      $("statStaffCount").textContent = list.filter(x => x.member_name).length + " / " + list.length;
+      $("teamStaffList").innerHTML = list.map(r => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <p class="text-xs font-bold text-sky-400">${esc(r.role_title)}</p>
+          <p class="text-sm font-extrabold text-white">${esc(r.member_name || "Bo‘sh o‘rin")}</p>
+          <p class="text-xs text-slate-400">${esc(r.role_desc || "")}</p>
+          ${r.member_contact ? `<p class="text-xs text-emerald-300 pt-1">${esc(r.member_contact)}</p>` : ""}
+        </div>
+      `).join("");
     }
 
-    $("saveTeamBtn").onclick = async () => {
-      document.querySelectorAll("[data-tfield]").forEach(el => {
-        const i = Number(el.dataset.idx);
-        const f = el.dataset.tfield;
-        currentTeam[i][f] = f === "share_percent" ? Number(el.value || 0) : el.value.trim();
-      });
-      const { error } = await db.from("team_members").upsert(currentTeam);
-      $("teamMsg").textContent = error ? "Xatolik: " + error.message : "Xodimlar va ulushlar saqlandi!";
-      loadTeamEditor();
-    };
-
     async function loadTasksList() {
-      const { data } = await db.from("tasks").select("*").order("created_at", { ascending: false });
+      const { data } = await db.from("tasks").select("*").neq("role_title", "Rahbar — Project Manager").order("created_at", { ascending: false });
       allTasksCache = data || [];
+      $("statActiveTasks").textContent = allTasksCache.filter(t => t.status !== "Bajarildi").length;
+      $("statDoneTasks").textContent = allTasksCache.filter(t => t.status === "Bajarildi").length;
       renderTasksFiltered();
     }
 
@@ -994,50 +826,266 @@
       });
     }
 
-    async function loadSettings() {
-      const { data } = await db.from("studio_settings").select("*").eq("id", "main").maybeSingle();
-      if (data) {
-        $("tgToken").value = data.tg_bot_token || "";
-        $("tgChatId").value = data.tg_chat_id || "";
-      }
-    }
-    $("saveSettingsBtn").onclick = async () => {
-      const { error } = await db.from("studio_settings").upsert({
-        id: "main",
-        tg_bot_token: $("tgToken").value.trim(),
-        tg_chat_id: $("tgChatId").value.trim()
+    // RAHBAR KABINETI FUNKSIYALARI
+    $("directAddStaffForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const roleId = $("directRoleSelect").value;
+      const meta = ROLE_META[roleId];
+      const name = $("directStaffName").value.trim();
+      const contact = $("directStaffContact").value.trim();
+      const chatId = $("directStaffChatId").value.trim();
+
+      const { error } = await db.from("team_members").upsert({
+        id: roleId,
+        role_title: meta.title,
+        role_desc: meta.desc,
+        member_name: name,
+        member_contact: contact,
+        tg_chat_id: chatId,
+        share_percent: meta.share,
+        sort_order: meta.sort
       });
-      $("settingsMsg").textContent = error ? "Xatolik: " + error.message : "Telegram bot sozlamalari saqlandi!";
+      $("directAddMsg").textContent = error ? "Xatolik: " + error.message : `${name} testsiz "${meta.title}" yo‘nalishiga qo‘shildi!`;
+      $("directAddStaffForm").reset();
+      loadRahbarTeam();
+      loadStaffOnlyList();
+    });
+
+    async function loadRahbarTeam() {
+      currentTeam = Object.entries(ROLE_META).map(([id, m]) => ({
+        id, role_title: m.title, role_desc: m.desc, member_name: "", member_contact: "", tg_chat_id: "", share_percent: m.share, sort_order: m.sort
+      }));
+      try {
+        const { data } = await db.from("team_members").select("*").order("sort_order", { ascending: true });
+        if (data && data.length) {
+          const map = {};
+          data.forEach(d => { map[d.id] = d; });
+          currentTeam = currentTeam.map(r => map[r.id] ? { ...r, ...map[r.id] } : r);
+        }
+      } catch {}
+
+      const rahbar = currentTeam.find(r => r.id === "r1");
+      const rPct = Number(rahbar?.share_percent || 20);
+      $("rStatLeaderShare").textContent = `$${((paidPool * rPct) / 100).toFixed(1)} (${rPct}%)`;
+
+      $("rahbarTeamEditor").innerHTML = currentTeam.map((r, idx) => {
+        const pct = Number(r.share_percent || 0);
+        const earned = ((paidPool * pct) / 100).toFixed(1);
+        return `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 tabular-nums">
+            <div class="flex items-center justify-between">
+              <strong class="text-xs font-bold text-sky-400">${esc(r.role_title)}</strong>
+              <span class="text-xs font-bold text-emerald-400">Ulush: $${earned}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input data-rf="member_name" data-idx="${idx}" value="${esc(r.member_name || "")}" placeholder="Ism familiya" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+              <input type="number" min="0" max="100" data-rf="share_percent" data-idx="${idx}" value="${pct}" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-400 font-bold">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input data-rf="member_contact" data-idx="${idx}" value="${esc(r.member_contact || "")}" placeholder="@username / tel" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
+              <input data-rf="tg_chat_id" data-idx="${idx}" value="${esc(r.tg_chat_id || "")}" placeholder="Telegram Chat ID" class="px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-xs text-sky-300">
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("saveRahbarTeamBtn").onclick = async () => {
+      document.querySelectorAll("[data-rf]").forEach(el => {
+        const i = Number(el.dataset.idx);
+        const f = el.dataset.rf;
+        currentTeam[i][f] = f === "share_percent" ? Number(el.value || 0) : el.value.trim();
+      });
+      const { error } = await db.from("team_members").upsert(currentTeam);
+      $("rahbarTeamMsg").textContent = error ? "Xatolik: " + error.message : "Barcha ulushlar va xodimlar saqlandi!";
+      loadRahbarTeam();
+      loadStaffOnlyList();
     };
 
-    function initRealtimeAdmin() {
-      db.channel("f5-admin-live")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "page_views" }, () => loadTrafficReport())
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
-          loadOrdersList();
-          pushAdminAlert("Yangi zakas tushdi!", `${payload.new?.name || "Mijoz"} (${payload.new?.tracking_code || ""}) — ${payload.new?.service || ""}`);
-        })
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => loadOrdersList())
-        .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => loadTasksList())
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
-          loadReviewsList();
-          pushAdminAlert("Yangi sharh keldi", `${payload.new?.client_name || "Mijoz"} fikr qoldirdi.`);
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => loadProjectsList())
-        .on("postgres_changes", { event: "*", schema: "public", table: "candidate_tests" }, () => loadCandidateResults())
-        .subscribe();
+    async function loadRahbarOrders() {
+      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false });
+      const orders = data || [];
+      let totalSum = 0, paidSum = 0;
+      orders.forEach(o => {
+        totalSum += Number(o.total_amount || 0);
+        paidSum += Number(o.paid_amount || 0);
+      });
+      paidPool = paidSum;
+      $("rStatTotal").textContent = `$${totalSum}`;
+      $("rStatPaid").textContent = `$${paidSum}`;
+
+      $("rahbarOrdersBox").innerHTML = orders.length ? orders.map(o => `
+        <div class="py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 tabular-nums">
+          <div>
+            <span class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 mr-2">${esc(o.tracking_code || "F5")}</span>
+            <strong class="text-sm text-white">${esc(o.name)}</strong>
+            <span class="text-xs text-sky-400 ml-2">${esc(o.contact)}</span>
+            <p class="text-xs text-slate-400 mt-0.5">${esc(o.service)} · Holat: <strong class="text-emerald-300">${esc(o.status)}</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="number" min="0" value="${Number(o.total_amount || 0)}" data-rtot="${esc(o.id)}" class="w-24 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+            <input type="number" min="0" value="${Number(o.paid_amount || 0)}" data-rpaid="${esc(o.id)}" class="w-24 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400">
+            <button data-rsave="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Saqlash</button>
+          </div>
+        </div>
+      `).join("") : `<p class="py-4 text-xs text-slate-400">Buyurtmalar yo‘q.</p>`;
+
+      $("rahbarOrdersBox").querySelectorAll("[data-rsave]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.rsave;
+          const tot = Number($("rahbarOrdersBox").querySelector(`[data-rtot="${id}"]`).value || 0);
+          const paid = Number($("rahbarOrdersBox").querySelector(`[data-rpaid="${id}"]`).value || 0);
+          await db.from("orders").update({ total_amount: tot, paid_amount: paid }).eq("id", id);
+          await loadRahbarOrders();
+          loadRahbarTeam();
+        };
+      });
     }
 
-    async function refreshAll() {
-      await loadTrafficReport();
-      await loadOrdersList();
-      loadTeamEditor();
-      loadCandidateResults();
-      loadTasksList();
-      loadProjectsList();
-      loadReviewsList();
-      loadSettings();
+    async function loadRahbarTestsAndTraffic() {
+      const { data: tests } = await db.from("candidate_tests").select("*").order("created_at", { ascending: false }).limit(25);
+      const tList = tests || [];
+      $("rahbarTestResults").innerHTML = tList.length ? tList.map(c => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <strong class="text-white">${esc(c.candidate_name)}</strong>
+            <span class="text-sky-400 ml-1.5">${esc(c.role_title)}</span>
+          </div>
+          <span class="font-bold ${c.passed ? "text-emerald-400" : "text-rose-400"}">${c.score}/20 ${c.passed ? "✓" : "✕"}</span>
+        </div>
+      `).join("") : `<p class="py-4 text-slate-400">Hozircha test natijalari yo‘q.</p>`;
+
+      const { data: visits } = await db.from("page_views").select("*").order("created_at", { ascending: false }).limit(500);
+      const vList = visits || [];
+      const uniqueV = new Set(vList.map(v => v.visitor_id).filter(Boolean)).size;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayV = vList.filter(v => String(v.created_at || "").slice(0, 10) === todayStr).length;
+      $("rStatVisits").textContent = vList.length;
+
+      digestSummary =
+        `📊 <b>F5 DIGITAL STUDIO — RAHBAR HISOBOTI</b>\n` +
+        `• Jami kirishlar: <b>${vList.length}</b> (${uniqueV} noyob, bugun: ${todayV})\n` +
+        `• Kassaga tushgan mablag‘: <b>$${paidPool}</b>`;
+
+      $("rahbarTrafficBox").innerHTML = `
+        <p>Jami kirishlar: <strong>${vList.length} ta</strong> · Noyob tashrifchilar: <strong>${uniqueV} ta</strong></p>
+        <p>Bugungi kirishlar: <strong class="text-emerald-400">${todayV} ta</strong></p>
+      `;
     }
+
+    $("sendTgDigestBtn").onclick = async () => {
+      const { data } = await db.from("studio_settings").select("*").eq("id", "main").maybeSingle();
+      if (!data?.tg_bot_token || !data?.tg_chat_id) {
+        $("tgDigestMsg").textContent = "Avval pastda Telegram Bot Token va Chat ID ni saqlang.";
+        return;
+      }
+      await fetch(`https://api.telegram.org/bot${data.tg_bot_token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: data.tg_chat_id, text: digestSummary, parse_mode: "HTML" })
+      });
+      $("tgDigestMsg").textContent = "Hisobot Telegram’ga yuborildi!";
+    };
+
+    function renderPromos() {
+      const promos = JSON.parse(localStorage.getItem("f5_promos_v1") || "[]");
+      $("promoListBox").innerHTML = promos.length ? promos.map((p, i) => `
+        <span class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold">
+          ${esc(p.code)} (-${p.disc}%) <button type="button" data-delp="${i}" class="text-rose-400 ml-1">✕</button>
+        </span>
+      `).join("") : `<span class="text-slate-500">Promokodlar yo‘q</span>`;
+      $("promoListBox").querySelectorAll("[data-delp]").forEach(b => {
+        b.onclick = () => {
+          promos.splice(Number(b.dataset.delp), 1);
+          localStorage.setItem("f5_promos_v1", JSON.stringify(promos));
+          renderPromos();
+        };
+      });
+    }
+
+    $("promoForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const code = $("promoCodeInput").value.trim().toUpperCase();
+      const disc = Number($("promoDiscInput").value || 0);
+      if (!code || !disc) return;
+      const promos = JSON.parse(localStorage.getItem("f5_promos_v1") || "[]");
+      promos.push({ code, disc });
+      localStorage.setItem("f5_promos_v1", JSON.stringify(promos));
+      $("promoForm").reset();
+      renderPromos();
+    });
+
+    async function loadTgConfig() {
+      const { data } = await db.from("studio_settings").select("*").eq("id", "main").maybeSingle();
+      if (data) {
+        $("rTgToken").value = data.tg_bot_token || "";
+        $("rTgChatId").value = data.tg_chat_id || "";
+      }
+    }
+
+    $("rSaveTgBtn").onclick = async () => {
+      const { error } = await db.from("studio_settings").upsert({
+        id: "main",
+        tg_bot_token: $("rTgToken").value.trim(),
+        tg_chat_id: $("rTgChatId").value.trim()
+      });
+      $("rTgMsg").textContent = error ? "Xatolik: " + error.message : "Telegram bot sozlamalari saqlandi!";
+    };
+
+    async function loadAllRahbarData() {
+      await loadRahbarOrders();
+      await loadRahbarTeam();
+      await loadRahbarTestsAndTraffic();
+      await loadTgConfig();
+      renderPromos();
+    }
+
+    async function checkSession() {
+      const { data } = await db.auth.getSession();
+      const ok = !!data.session;
+      applyViewMode(ok);
+      if (ok) {
+        await Promise.all([loadStaffOnlyList(), loadTasksList(), loadProjectsList(), loadReviewsList()]);
+        if (!realtimeInitialized) {
+          realtimeInitialized = true;
+          db.channel("f5-admin-unified-live")
+            .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => loadTasksList())
+            .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
+              loadReviewsList();
+              pushAdminAlert("Yangi sharh", `${payload.new?.client_name || "Mijoz"} fikr qoldirdi.`);
+            })
+            .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => loadProjectsList())
+            .on("postgres_changes", { event: "*", schema: "public", table: "team_members" }, () => {
+              loadStaffOnlyList();
+              if (rahbarActiveMode) loadRahbarTeam();
+            })
+            .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
+              if (rahbarActiveMode) loadRahbarOrders();
+            })
+            .on("postgres_changes", { event: "*", schema: "public", table: "candidate_tests" }, () => {
+              if (rahbarActiveMode) loadRahbarTestsAndTraffic();
+            })
+            .subscribe();
+        }
+      }
+    }
+
+    $("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      $("loginBtn").disabled = true;
+      const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+      $("loginBtn").disabled = false;
+      if (error) { $("loginMsg").textContent = "Email yoki parol noto‘g‘ri."; return; }
+      $("loginMsg").textContent = "";
+      checkSession();
+    });
+
+    $("logoutBtn").onclick = async () => {
+      sessionStorage.removeItem(RAHBAR_UNLOCK_KEY);
+      rahbarActiveMode = false;
+      await db.auth.signOut();
+      checkSession();
+    };
 
     checkSession();
   </script>
