@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>F5 Admin — Jamoa Paneli va Parolli Rahbar Kabineti</title>
+  <meta name="theme-color" content="#03060f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="F5 Admin">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link id="dynamicAppIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='%23050a18'/%3E%3Crect x='6' y='6' width='116' height='116' rx='25' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='54' fill='url(%23g)'%3EF5%3C/text%3E%3Ccircle cx='98' cy='34' r='6' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='%23050a18'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='54' fill='url(%23g)'%3EF5%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,12 +42,36 @@
     <header class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-800/80">
       <div class="flex items-center gap-3">
         <a href="index.html" class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5">
-          <span class="bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black text-sm">F5</span>
+          <!-- Shaxsiy F5 Logo SVG -->
+          <svg class="w-9 h-9 rounded-xl shadow-lg shrink-0" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="f5LogoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="30" fill="#050a18"/>
+            <rect x="5" y="5" width="118" height="118" rx="26" stroke="url(#f5LogoGrad)" stroke-width="4" stroke-opacity="0.75"/>
+            <text x="64" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="54" fill="url(#f5LogoGrad)">F5</text>
+            <circle cx="99" cy="33" r="6.5" fill="#10b981"/>
+          </svg>
           <span>ADMIN</span>
         </a>
         <span id="modeBadge" class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Jamoa Ishchi Paneli</span>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="installAppBtn" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-sky-300 border border-sky-400/30 flex items-center gap-2 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="128" height="128" rx="30" fill="#050a18"/>
+            <text x="64" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="54" fill="#38bdf8">F5</text>
+            <circle cx="98" cy="34" r="7" fill="#10b981"/>
+          </svg>
+          <span>Ilovani yuklash</span>
+        </button>
+        <button type="button" id="downloadLogoBtn" onclick="downloadF5LogoSvg()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
+          Logo SVG
+        </button>
         <button type="button" id="openBecomeStaffModalBtn" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 hover:opacity-95 transition">
           Xodim bo‘lish (Test)
         </button>
@@ -82,7 +113,6 @@
         </div>
       </div>
 
-      <!-- Xodimlar tablari -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3.5">
         <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Vazifalar</button>
         <button data-tab="staffTestTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodim Bo‘lish (Test)</button>
@@ -161,7 +191,7 @@
         </div>
       </div>
 
-      <!-- TAB: XODIMLAR RO'YXATI (RAHBAR BU YERDA KO'RINMAYDI) -->
+      <!-- TAB: XODIMLAR RO'YXATI -->
       <div id="teamTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7 space-y-4">
           <div>
@@ -218,7 +248,7 @@
       </div>
     </section>
 
-    <!-- 3. PAROLLIK RAHBAR KABINETI (SHU ADMIN.HTML ICHIDA) -->
+    <!-- 3. PAROLLIK RAHBAR KABINETI -->
     <section id="rahbarSection" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 panel p-5 border-emerald-400/25">
         <div>
@@ -250,7 +280,6 @@
         </div>
       </div>
 
-      <!-- Rahbar tomonidan TESTSIZ xodim qo'shish -->
       <div class="panel p-6 space-y-4">
         <h3 class="text-base font-extrabold text-white">+ Testsiz xodim qo‘shish yoki yo‘nalishga biriktirish</h3>
         <form id="directAddStaffForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -272,7 +301,6 @@
         <p id="directAddMsg" class="text-xs text-emerald-400"></p>
       </div>
 
-      <!-- Barcha yo'nalishlar, foiz ulushlari va Telegram ID -->
       <div class="panel p-6 space-y-4">
         <h3 class="text-base font-extrabold text-white">Yo‘nalishlar, foiz ulushlari va shaxsiy Telegram ID</h3>
         <div id="rahbarTeamEditor" class="grid md:grid-cols-2 gap-4"></div>
@@ -280,13 +308,11 @@
         <p id="rahbarTeamMsg" class="text-xs text-emerald-400"></p>
       </div>
 
-      <!-- Buyurtmalar va moliya -->
       <div class="panel p-6 space-y-4">
         <h3 class="text-base font-extrabold text-white">Buyurtmalar va moliyaviy hisob-kitob</h3>
         <div id="rahbarOrdersBox" class="divide-y divide-slate-800/80"></div>
       </div>
 
-      <!-- Test natijalari + Kirishlar hisoboti + Promokodlar + Telegram hisobot -->
       <div class="grid lg:grid-cols-2 gap-6">
         <div class="panel p-6 space-y-3">
           <h3 class="text-base font-extrabold text-white">Nomzodlar test natijalari (16/20 o‘tish)</h3>
@@ -315,7 +341,6 @@
         </div>
       </div>
 
-      <!-- Telegram bot sozlamalari -->
       <div class="panel p-6 max-w-xl space-y-3">
         <h3 class="text-base font-extrabold text-white">Telegram Bot Sozlamalari</h3>
         <input id="rTgToken" placeholder="Bot Token (123456:ABC...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
@@ -384,7 +409,6 @@
     const SUPABASE_KEY = "sb_publishable_yiLVwibM-cGWoCIgAdBEgw_8QxwXNpx";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Rahbar kabineti paroli (xohlaganingizga o'zgartiring)
     const RAHBAR_PASSCODE = "F5-RAHBAR-2026";
     const RAHBAR_UNLOCK_KEY = "f5_rahbar_unlocked_v1";
 
@@ -442,6 +466,34 @@
     let digestSummary = "";
     let realtimeInitialized = false;
     let rahbarActiveMode = false;
+
+    window.downloadF5LogoSvg = function() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="512" height="512" rx="118" fill="#050a18"/><rect x="24" y="24" width="464" height="464" rx="98" fill="none" stroke="url(#g)" stroke-width="10"/><text x="256" y="305" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="210" fill="url(#g)">F5</text><circle cx="392" cy="132" r="22" fill="#10b981"/></svg>`;
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "f5-admin-logo.svg";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    let deferredInstallPrompt = null;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    $("installAppBtn")?.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        alert("Ilovani o‘rnatish uchun brauzer menyusidan «Add to Home screen / Install app» tugmasini bosing (yoki HTTPS / localhost orqali oching).");
+      }
+    });
 
     function pushAdminAlert(title, detail) {
       const stack = $("adminToastStack");
@@ -650,7 +702,6 @@
         : `<p class="text-base font-extrabold text-rose-400">❌ ${score} / 20 — O‘tolmadingiz</p><p class="text-xs text-slate-300">Kamida 16 ta to‘g‘ri javob talab qilinadi.</p>`;
     });
 
-    // Xodimlar ro'yxati (r1 Rahbar bu yerda ko'rinmaydi)
     async function loadStaffOnlyList() {
       const staffIds = ["r2", "r3", "r4", "r5", "r6"];
       let list = staffIds.map(id => ({ id, role_title: ROLE_META[id].title, role_desc: ROLE_META[id].desc, member_name: "", member_contact: "" }));
@@ -826,7 +877,6 @@
       });
     }
 
-    // RAHBAR KABINETI FUNKSIYALARI
     $("directAddStaffForm").addEventListener("submit", async e => {
       e.preventDefault();
       const roleId = $("directRoleSelect").value;
@@ -1048,7 +1098,7 @@
         await Promise.all([loadStaffOnlyList(), loadTasksList(), loadProjectsList(), loadReviewsList()]);
         if (!realtimeInitialized) {
           realtimeInitialized = true;
-          db.channel("f5-admin-unified-live")
+          db.channel("f5-admin-full-live")
             .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => loadTasksList())
             .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
               loadReviewsList();
