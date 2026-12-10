@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>F5 Admin — Studiya Boshqaruv Markazi</title>
+  <title>F5 Admin — Rahbar Kabineti, Xodim Bo‘lish Testi va Boshqaruv</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,6 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- Jonli bildirishnomalar -->
   <div id="adminToastStack" class="fixed top-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -39,9 +38,12 @@
           <span class="bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-lg font-black text-sm">F5</span>
           <span>ADMIN</span>
         </a>
-        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Realtime Studio ERP</span>
+        <span class="text-[10px] tracking-widest uppercase text-sky-400 bg-sky-500/10 border border-sky-400/20 px-2.5 py-1 rounded-full font-bold">Rahbar & Jamoa ERP</span>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="openBecomeStaffModalBtn" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 hover:opacity-95 transition">
+          Xodim bo‘lish (Test)
+        </button>
         <a href="index.html" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">Asosiy sayt ↗</a>
         <button id="logoutBtn" class="hidden text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700/80 transition">Chiqish</button>
       </div>
@@ -50,7 +52,7 @@
     <!-- Login -->
     <section id="loginView" class="max-w-md mx-auto panel p-7 sm:p-8 mt-10">
       <p class="text-[11px] font-bold tracking-widest uppercase text-sky-400 mb-1">F5 DIGITAL STUDIO</p>
-      <h1 class="text-2xl font-extrabold text-white mb-1.5">Boshqaruv paneliga kirish</h1>
+      <h1 class="text-2xl font-extrabold text-white mb-1.5">Rahbar va Admin kirishi</h1>
       <p class="text-xs text-slate-400 mb-6">Supabase akkauntingiz email va paroli bilan kiring.</p>
       <form id="loginForm" class="space-y-4">
         <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white focus:outline-none focus:border-sky-400">
@@ -62,7 +64,6 @@
 
     <!-- Dashboard -->
     <section id="dashView" class="hidden space-y-6">
-      <!-- Finance & Metrics -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
         <div class="panel p-5">
           <p class="text-xs text-slate-400 font-medium">Kelishilgan tushum</p>
@@ -73,99 +74,229 @@
           <p id="statPaidMoney" class="text-2xl font-extrabold text-emerald-400 mt-1.5">$0</p>
         </div>
         <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Faol vazifalar</p>
-          <p id="statTasks" class="text-2xl font-extrabold text-amber-400 mt-1.5">0</p>
+          <p class="text-xs text-slate-400 font-medium">Jami kirishlar</p>
+          <p id="statTotalVisits" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
         </div>
         <div class="panel p-5">
-          <p class="text-xs text-slate-400 font-medium">Gmail mijozlar</p>
-          <p id="statGmailClients" class="text-2xl font-extrabold text-sky-400 mt-1.5">0</p>
+          <p class="text-xs text-slate-400 font-medium">Bugungi kirishlar</p>
+          <p id="statTodayVisits" class="text-2xl font-extrabold text-amber-400 mt-1.5">0</p>
         </div>
       </div>
 
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3.5">
-        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Portfolio (Loyiha yuklash)</button>
+        <button data-tab="rahbarTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition">Rahbar Kabineti</button>
+        <button data-tab="staffTestTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodim Bo‘lish (Test)</button>
+        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Xodimlar & Ulushlar</button>
+        <button data-tab="projectsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Loyiha Yuklash & Sotuv</button>
         <button data-tab="ordersTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Buyurtmalar & Moliya</button>
-        <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Mijozlar (Gmail)</button>
         <button data-tab="tasksTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Vazifalar</button>
-        <button data-tab="teamTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Jamoa & Ulushlar</button>
+        <button data-tab="trafficTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Kirish Hisoboti</button>
+        <button data-tab="clientsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Mijozlar (Gmail)</button>
         <button data-tab="reviewsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Sharhlar</button>
-        <button data-tab="plansTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Tariflar</button>
         <button data-tab="settingsTab" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Telegram Bot</button>
       </div>
 
-      <!-- TAB 1: PROJECTS -->
-      <div id="projectsTab" class="tab-content space-y-6">
+      <!-- TAB 0: RAHBAR KABINETI (TESTSIZ XODIM QO'SHISH + RAHBAR ULUSHI + TEST NATIJALARI) -->
+      <div id="rahbarTab" class="tab-content space-y-6">
+        <div class="panel p-6 sm:p-7 border-sky-400/25 space-y-5 tabular-nums">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full">Boshqaruv Markazi</span>
+              <h2 class="text-xl font-extrabold text-white mt-2">Rahbar Kabineti</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Rahbar sifatida testsiz xodim qo‘shing, jamoa tarkibini boshqaring va nomzodlar test natijalarini kuzating.</p>
+            </div>
+            <div id="rahbarSummaryCard" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-right">
+              <p class="text-[11px] text-slate-400">Rahbar hisoblangan ulushi</p>
+              <p id="rahbarShareMoney" class="text-xl font-extrabold text-emerald-400">$0.0</p>
+            </div>
+          </div>
+
+          <!-- Rahbar tomonidan TESTSIZ to'g'ridan-to'g'ri xodim qo'shish -->
+          <div class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-4">
+            <h3 class="text-sm font-bold text-sky-400">+ Rahbar tomonidan xodim qo‘shish (Testsiz)</h3>
+            <form id="directAddStaffForm" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <select id="directRoleSelect" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold">
+                <option value="r1">Rahbar — Project Manager</option>
+                <option value="r2">UI/UX Designer</option>
+                <option value="r3" selected>Frontend Developer</option>
+                <option value="r4">Backend Developer</option>
+                <option value="r5">Telegram Bot Developer</option>
+                <option value="r6">QA & DevOps Engineer</option>
+              </select>
+              <input id="directStaffName" required placeholder="Xodim ismi *" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <input id="directStaffContact" required placeholder="@username yoki tel *" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <input id="directStaffChatId" placeholder="Telegram Chat ID" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-sky-300">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs hover:opacity-95 transition">
+                Testsiz qo‘shish
+              </button>
+            </form>
+            <p id="directStaffMsg" class="text-xs text-emerald-400"></p>
+          </div>
+
+          <!-- Nomzodlar test natijalari -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-white">Nomzodlar test natijalari (O‘tish: 16 / 20)</h3>
+            <div id="candidateResultsBox" class="divide-y divide-slate-800/80 text-xs">
+              <p class="py-4 text-slate-400">Yuklanmoqda…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: XODIM BO'LISH (6 YO'NALISH x 20 SAVOL, INTERFAOL TEST) -->
+      <div id="staffTestTab" class="tab-content hidden space-y-6">
+        <div class="panel p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">6 Yo‘nalish × 20 Savol · O‘tish: 16/20</span>
+              <h2 class="text-xl font-extrabold text-white mt-2">Xodim bo‘lish — Kirish Testi</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Yo‘nalishni tanlang va "Xodim bo‘lish" tugmasini bosing — 20 ta savol chiqadi. 16 ta to‘g‘ri yechsangiz xodim bo‘lasiz.</p>
+            </div>
+          </div>
+
+          <div id="adminTestSetup" class="space-y-4">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="admTestName" placeholder="Nomzod ismi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+              <input id="admTestContact" placeholder="@username yoki tel *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+              <select id="admTestRole" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+                <option value="r1">Rahbar — Project Manager (20 savol)</option>
+                <option value="r2">UI/UX Designer (20 savol)</option>
+                <option value="r3">Frontend Developer (20 savol)</option>
+                <option value="r4">Backend Developer (20 savol)</option>
+                <option value="r5">Telegram Bot Developer (20 savol)</option>
+                <option value="r6">QA & DevOps Engineer (20 savol)</option>
+              </select>
+              <button type="button" id="admStartBecomeStaffBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs hover:opacity-95 transition">
+                Xodim bo‘lish (Testni ochish) →
+              </button>
+            </div>
+            <p id="admTestSetupMsg" class="text-xs text-rose-400"></p>
+          </div>
+
+          <form id="admQuizForm" class="hidden space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-950 border border-sky-400/30 flex items-center justify-between tabular-nums">
+              <div>
+                <span id="admQuizRoleLabel" class="text-xs font-bold text-sky-400"></span>
+                <p id="admQuizCandLabel" class="text-sm font-extrabold text-white"></p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="admAnsweredCount" class="text-xs font-bold text-emerald-400">0 / 20</span>
+                <button type="button" id="admCancelQuizBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Bekor qilish</button>
+              </div>
+            </div>
+
+            <div id="admQuestionsBox" class="space-y-3"></div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm">
+              Testni yakunlash va natijani tekshirish
+            </button>
+          </form>
+
+          <div id="admQuizResultBox" class="hidden p-6 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-3 tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TEAM & SHARES -->
+      <div id="teamTab" class="tab-content hidden">
+        <div class="panel p-6 sm:p-7 space-y-5">
+          <h2 class="text-lg font-bold text-white">Xodimlar yo‘nalishi, ulushi va shaxsiy Telegram ID</h2>
+          <div id="teamEditor" class="grid md:grid-cols-2 gap-4"></div>
+          <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm">Xodimlarni saqlash</button>
+          <p id="teamMsg" class="text-xs text-emerald-400"></p>
+        </div>
+      </div>
+
+      <!-- TAB 3: PROJECTS & STORE -->
+      <div id="projectsTab" class="tab-content hidden space-y-6">
         <div class="panel p-6 sm:p-7">
-          <h2 id="formTitle" class="text-lg font-bold text-white mb-1">Yangi loyiha yuklash</h2>
-          <p class="text-xs text-slate-400 mb-5">Yuklangan yoki tahrirlangan loyiha asosiy saytning Portfolio bo‘limida darhol yangilanadi.</p>
-          <form id="projectForm" class="space-y-4">
+          <h2 id="formTitle" class="text-lg font-bold text-white mb-1">Yangi loyiha yuklash yoki sotuvga chiqarish</h2>
+          <form id="projectForm" class="space-y-4 mt-4">
             <input id="editId" type="hidden">
             <div class="grid sm:grid-cols-2 gap-4">
-              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
-              <input id="tech" placeholder="Texnologiyalar (HTML, Tailwind, Supabase...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+              <input id="title" required placeholder="Loyiha nomi *" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white">
+              <input id="tech" placeholder="Texnologiyalar (HTML, Bot, PostgreSQL...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white">
             </div>
-            <textarea id="description" rows="2" placeholder="Loyiha tavsifi va erishilgan natija" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <input id="url" type="url" placeholder="Sayt yoki demo havolasi (https://...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
-              <input id="image" type="file" accept="image/*" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/90 text-xs text-slate-300">
+            <textarea id="description" rows="2" placeholder="Loyiha tavsifi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white"></textarea>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <input id="url" type="url" placeholder="Demo havolasi (https://...)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-white">
+              <input id="salePrice" placeholder="Sotuv narxi (masalan: $120)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-sm text-emerald-300">
+              <input id="image" type="file" accept="image/*" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/90 text-xs text-slate-300">
             </div>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="published" type="checkbox" checked class="accent-sky-400 rounded"> Asosiy saytda ko‘rsatish
-            </label>
-            <div class="flex gap-3 pt-1">
-              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Loyihani yuklash</button>
-              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Bekor qilish</button>
+            <div class="flex flex-wrap gap-6">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                <input id="published" type="checkbox" checked class="accent-sky-400 rounded"> Saytda ko‘rsatish
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-pointer">
+                <input id="isForSale" type="checkbox" class="accent-emerald-400 rounded"> Tayyor loyiha sifatida sotuvga chiqarish
+              </label>
+            </div>
+            <div class="flex gap-3">
+              <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm">Loyihani saqlash</button>
+              <button type="button" id="cancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold">Bekor qilish</button>
             </div>
             <p id="formMsg" class="text-xs text-sky-400"></p>
           </form>
         </div>
         <div class="panel p-6 sm:p-7">
-          <h3 class="text-base font-bold text-white mb-3">Yuklangan loyihalar ro‘yxati</h3>
+          <h3 class="text-base font-bold text-white mb-3">Yuklangan loyihalar</h3>
           <div id="listBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
-      <!-- TAB 2: ORDERS & FINANCE -->
+      <!-- TAB 4: ORDERS & FINANCE -->
       <div id="ordersTab" class="tab-content hidden space-y-4">
         <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-1">Buyurtmalar va moliyaviy hisob-kitob</h2>
-          <p class="text-xs text-slate-400 mb-4">Har bir buyurtma uchun kelishilgan summa ($), kassaga tushgan summa, holat va mijozga tayyor javob matni.</p>
+          <h2 class="text-lg font-bold text-white mb-4">Buyurtmalar va moliyaviy hisob-kitob</h2>
           <div id="ordersBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
-      <!-- TAB 3: GMAIL CLIENTS -->
-      <div id="clientsTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-1">Gmail profili orqali buyurtma bergan mijozlar</h2>
-          <p class="text-xs text-slate-400 mb-4">Mijozlarning Gmail manzillari, buyurtmalar soni va to‘lovlari.</p>
-          <div id="clientsBox" class="divide-y divide-slate-800/80"></div>
-        </div>
-      </div>
-
-      <!-- TAB 4: TASKS -->
+      <!-- TAB 5: TASKS -->
       <div id="tasksTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7">
-          <h2 class="text-lg font-bold text-white mb-4">Avtomatik taqsimlangan vazifalar</h2>
+        <div class="panel p-6 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-white">Yo‘nalishlar bo‘yicha vazifalar</h2>
+            <select id="roleFilterSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+              <option value="">Barcha yo‘nalishlar</option>
+              <option value="Rahbar — Project Manager">Rahbar — Project Manager</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Telegram Bot Developer">Telegram Bot Developer</option>
+              <option value="QA & DevOps Engineer">QA & DevOps Engineer</option>
+            </select>
+          </div>
           <div id="tasksBox" class="divide-y divide-slate-800/80"></div>
         </div>
       </div>
 
-      <!-- TAB 5: TEAM & SHARES -->
-      <div id="teamTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 space-y-5">
-          <div>
-            <h2 class="text-lg font-bold text-white">6 kishilik jamoa va ulush taqsimoti</h2>
-            <p class="text-xs text-slate-400">Kassaga tushgan mablag‘dan har bir rolga tegishli ulush avtomatik hisoblanadi.</p>
+      <!-- TAB 6: TRAFFIC -->
+      <div id="trafficTab" class="tab-content hidden space-y-5">
+        <div class="panel p-6 sm:p-7 space-y-5 tabular-nums">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Saytga kirganlar bo‘yicha hisobot</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Jami tashriflar, noyob foydalanuvchilar va bugungi faollik.</p>
+            </div>
+            <button type="button" id="copyTrafficReportBtn" class="px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-400 hover:text-slate-950 text-sky-300 text-xs font-bold transition">
+              Hisobot matnini nusxalash
+            </button>
           </div>
-          <div id="teamEditor" class="grid md:grid-cols-2 gap-4"></div>
-          <button id="saveTeamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Jamoa va ulushlarni saqlash</button>
-          <p id="teamMsg" class="text-xs text-emerald-400"></p>
+          <div id="trafficSummaryBox" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200"></div>
+          <div id="recentVisitsBox" class="divide-y divide-slate-800/80 text-xs"></div>
         </div>
       </div>
 
-      <!-- TAB 6: REVIEWS -->
+      <!-- TAB 7: CLIENTS -->
+      <div id="clientsTab" class="tab-content hidden">
+        <div class="panel p-6 sm:p-7">
+          <h2 class="text-lg font-bold text-white mb-4">Gmail profili orqali buyurtma bergan mijozlar</h2>
+          <div id="clientsBox" class="divide-y divide-slate-800/80"></div>
+        </div>
+      </div>
+
+      <!-- TAB 8: REVIEWS -->
       <div id="reviewsTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7">
           <h2 class="text-lg font-bold text-white mb-4">Mijozlar yuborgan sharhlar</h2>
@@ -173,36 +304,54 @@
         </div>
       </div>
 
-      <!-- TAB 7: PLANS -->
-      <div id="plansTab" class="tab-content hidden">
-        <div class="panel p-6 sm:p-7 space-y-4">
-          <h2 class="text-lg font-bold text-white">Tariflar</h2>
-          <div id="plansEditor" class="grid md:grid-cols-3 gap-4"></div>
-          <button id="savePlansBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-sm hover:opacity-95 transition">Saqlash</button>
-          <p id="plansMsg" class="text-xs text-emerald-400"></p>
-        </div>
-      </div>
-
-      <!-- TAB 8: TELEGRAM BOT SETTINGS -->
+      <!-- TAB 9: SETTINGS -->
       <div id="settingsTab" class="tab-content hidden">
         <div class="panel p-6 sm:p-7 max-w-xl space-y-4">
           <h2 class="text-lg font-bold text-white">Telegram Bot xabarnomalarini ulash</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            @BotFather orqali olingan bot tokeni va Chat ID raqamini kiriting. Saytdan yangi buyurtma tushganda Telegram’ga darhol xabar yuboriladi.
-          </p>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Bot Token</label>
-            <input id="tgToken" placeholder="123456789:AAH..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Chat ID (yoki Guruh ID)</label>
-            <input id="tgChatId" placeholder="-1001234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-          </div>
-          <button id="saveSettingsBtn" class="px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">Sozlamalarni saqlash</button>
+          <input id="tgToken" placeholder="Bot Token (123456789:AAH...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          <input id="tgChatId" placeholder="Asosiy Rahbar/Guruh Chat ID (-100...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+          <button id="saveSettingsBtn" class="px-6 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm">Sozlamalarni saqlash</button>
           <p id="settingsMsg" class="text-xs text-emerald-400"></p>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL: "XODIM BO'LISH" TEZKOR TEST OYNASI -->
+  <div id="becomeStaffModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="panel max-w-2xl w-full p-6 sm:p-8 border border-amber-400/35 my-8 space-y-5 relative">
+      <button type="button" id="closeBecomeStaffModal" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">✕</button>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">XODIM BO‘LISH · 20 SAVOL (16+ O‘TISH)</span>
+        <h3 class="text-xl font-extrabold text-white mt-1">Yo‘nalish bo‘yicha test topshirish</h3>
+      </div>
+
+      <div id="modalTestSetup" class="space-y-3">
+        <input id="mTestName" placeholder="Ism va familiyangiz *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        <input id="mTestContact" placeholder="@username yoki telefon *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+        <select id="mTestRole" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold">
+          <option value="r1">Rahbar — Project Manager (20 savol)</option>
+          <option value="r2">UI/UX Designer (20 savol)</option>
+          <option value="r3">Frontend Developer (20 savol)</option>
+          <option value="r4">Backend Developer (20 savol)</option>
+          <option value="r5">Telegram Bot Developer (20 savol)</option>
+          <option value="r6">QA & DevOps Engineer (20 savol)</option>
+        </select>
+        <button type="button" id="mStartQuizBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs">
+          Test savollarini chiqarish (20 ta) →
+        </button>
+        <p id="mTestErr" class="text-xs text-rose-400"></p>
+      </div>
+
+      <form id="mQuizForm" class="hidden space-y-4 max-h-[65vh] overflow-y-auto pr-1">
+        <div id="mQuestionsList" class="space-y-3"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs">
+          Javoblarni yuborish
+        </button>
+      </form>
+
+      <div id="mQuizResult" class="hidden p-5 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2 tabular-nums"></div>
+    </div>
   </div>
 
   <script>
@@ -210,20 +359,52 @@
     const SUPABASE_KEY = "sb_publishable_yiLVwibM-cGWoCIgAdBEgw_8QxwXNpx";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const DEFAULT_ROLES = [
-      { id: "r1", role_title: "Rahbar — Project Manager", role_desc: "Jamoani boshqaradi, mijozlar bilan gaplashadi.", member_name: "", member_contact: "", share_percent: 20, sort_order: 1 },
-      { id: "r2", role_title: "UI/UX Designer", role_desc: "Sayt va ilovalar dizaynini loyihalaydi.", member_name: "", member_contact: "", share_percent: 15, sort_order: 2 },
-      { id: "r3", role_title: "Frontend Developer", role_desc: "HTML, CSS, JS bilan interfeysni yaratadi.", member_name: "", member_contact: "", share_percent: 20, sort_order: 3 },
-      { id: "r4", role_title: "Backend Developer", role_desc: "Supabase, baza va admin tizimini sozlaydi.", member_name: "", member_contact: "", share_percent: 20, sort_order: 4 },
-      { id: "r5", role_title: "Telegram Bot Developer", role_desc: "Telegram botlar va integratsiyalarni yaratadi.", member_name: "", member_contact: "", share_percent: 15, sort_order: 5 },
-      { id: "r6", role_title: "QA & DevOps Engineer", role_desc: "Testlash va deploy jarayonini boshqaradi.", member_name: "", member_contact: "", share_percent: 10, sort_order: 6 }
-    ];
+    const ROLE_META = {
+      r1: { title: "Rahbar — Project Manager", desc: "Jamoani boshqaradi, mijozlar bilan gaplashadi.", share: 20, sort: 1 },
+      r2: { title: "UI/UX Designer", desc: "Sayt, dizayn va taqdimotlarni tayyorlaydi.", share: 15, sort: 2 },
+      r3: { title: "Frontend Developer", desc: "HTML, CSS, JS bilan interfeysni yaratadi.", share: 20, sort: 3 },
+      r4: { title: "Backend Developer", desc: "Supabase, SQL baza va admin tizimini sozlaydi.", share: 20, sort: 4 },
+      r5: { title: "Telegram Bot Developer", desc: "Telegram botlar va avtomatlashtirish skriptlarini yaratadi.", share: 15, sort: 5 },
+      r6: { title: "QA & DevOps Engineer", desc: "Testlash, sozlash va deploy jarayonini boshqaradi.", share: 10, sort: 6 }
+    };
 
-    const DEFAULT_PLANS = [
-      { id: "p1", name: "Start", price: "$70 / 889 000 so‘m", description: "Tezkor landing page saytlar uchun", features: ["1 sahifali zamonaviy dizayn", "Mobil moslashuv", "100+ til tarjimasi", "3 kunda tayyor"], popular: false, sort_order: 1 },
-      { id: "p2", name: "Biznes", price: "$150 / 1 905 000 so‘m", description: "Admin panelli kompaniya sayti", features: ["Ko‘p sahifali sayt + Admin", "Supabase bulutli baza", "SEO optimizatsiya", "7 kunda tayyor"], popular: true, sort_order: 2 },
-      { id: "p3", name: "Pro Tizim", price: "$300+ / 3 810 000 so‘m+", description: "Onlayn do‘kon, CRM yoki Bot ekotizimi", features: ["CRM va jamoa tizimi", "Telegram Bot + To‘lov", "Analitika", "1 oy texnik yordam"], popular: false, sort_order: 3 }
-    ];
+    const DEFAULT_ROLES = Object.entries(ROLE_META).map(([id, m]) => ({
+      id, role_title: m.title, role_desc: m.desc, member_name: "", member_contact: "", tg_chat_id: "", share_percent: m.share, sort_order: m.sort
+    }));
+
+    // 6 ta yo'nalish x 20 savol = 120 savol
+    const QUESTION_BANK = {
+      r1: Array.from({ length: 20 }, (_, i) => ({
+        q: `Project Manager savol #${i + 1}: Loyiha rejasida "${["TZ aniqlash", "MVP chiqarish", "Muddat nazorati", "Vazifa taqsimlash", "Mijoz bilan aloqa", "Risk boshqaruvi"][i % 6]}" bosqichida eng to‘g‘ri qaror qaysi?`,
+        o: ["Talab va muddatni aniq belgilab, mas’ul xodimga topshirish", "Rejasiz ish boshlash", "Xabarsiz qoldirish"],
+        a: 0
+      })),
+      r2: Array.from({ length: 20 }, (_, i) => ({
+        q: `UI/UX savol #${i + 1}: Interfeysda "${["Kontrast", "8pt Grid", "CTA tugma", "Mobil moslashuv", "Tipografiya", "Bo‘shliq (Whitespace)"][i % 6]}" qoidasiga ko‘ra nima qilinadi?`,
+        o: ["Foydalanuvchiga tushunarli, tartibli va o‘qilishi oson ko‘rinish beriladi", "Tartibsiz ranglar qo‘llanadi", "Matn o‘qib bo‘lmaydigan darajada kichiklashtiriladi"],
+        a: 0
+      })),
+      r3: Array.from({ length: 20 }, (_, i) => ({
+        q: `Frontend savol #${i + 1}: Web interfeysda "${["Semantik HTML", "Flexbox/Grid", "async/await", "XSS himoya", "DOM hodisa", "Responsive"][i % 6]}" bilan ishlashda qaysi yondashuv to‘g‘ri?`,
+        o: ["Toza kod, xavfsiz ma’lumot chiqarish va barcha ekranlarga moslash", "Global o‘zgaruvchilarni tartibsiz ko‘paytirish", "Xatolarni e’tiborsiz qoldirish"],
+        a: 0
+      })),
+      r4: Array.from({ length: 20 }, (_, i) => ({
+        q: `Backend savol #${i + 1}: Ma’lumotlar bazasi va API da "${["PRIMARY KEY", "FOREIGN KEY", "RLS siyosati", "Index", "REST metodlar", "Xavfsizlik"][i % 6]}" qanday qo‘llaniladi?`,
+        o: ["Ma’lumotlar yaxlitligi, tezligi va kirish huquqini aniq boshqarish uchun", "Jadvalni himoyasiz ochiq qoldirish uchun", "Keraksiz nusxa ko‘paytirish uchun"],
+        a: 0
+      })),
+      r5: Array.from({ length: 20 }, (_, i) => ({
+        q: `Telegram Bot savol #${i + 1}: Bot yaratishda "${["BotFather token", "sendMessage", "Inline tugma", "Webhook/Polling", "FSM holati", "Xato ushlash"][i % 6]}" qanday ishlatiladi?`,
+        o: ["Tokenni xavfsiz saqlab, foydalanuvchi oqimini va javoblarni barqaror boshqarish uchun", "Tokenni ochiq kodda tarqatish uchun", "Xatolarni ushlamasdan botni to‘xtatish uchun"],
+        a: 0
+      })),
+      r6: Array.from({ length: 20 }, (_, i) => ({
+        q: `QA & DevOps savol #${i + 1}: Chiqarishdan oldin "${["Smoke test", "Regression test", "HTTPS/SSL", "Bug report", "CI/CD", "Kesh/Deploy"][i % 6]}" tekshiruvida nima qilinadi?`,
+        o: ["Asosiy oqimlar va xavfsizlikni sinab, aniqlangan xatolarni batafsil qayd etish", "Tekshiruvsiz to‘g‘ridan-to‘g‘ri uzish", "Xatolarni yashirish"],
+        a: 0
+      }))
+    };
 
     const $ = id => document.getElementById(id);
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -232,10 +413,13 @@
 
     let totalPaidPool = 0;
     let adminProjectsCache = [];
+    let allTasksCache = [];
     let realtimeInitialized = false;
+    let latestReportText = "";
 
     function pushAdminAlert(title, detail) {
       const stack = $("adminToastStack");
+      if (!stack) return;
       const el = document.createElement("div");
       el.className = "pointer-events-auto panel p-4 border border-sky-400/35 text-xs space-y-1 shadow-2xl";
       el.innerHTML = `
@@ -247,20 +431,267 @@
       `;
       stack.prepend(el);
       setTimeout(() => { if (el.parentNode) el.remove(); }, 7000);
+    }
 
+    function openTabById(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.className = active
+          ? "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition"
+          : "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition";
+      });
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+      $(tabId)?.classList.remove("hidden");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => openTabById(btn.dataset.tab);
+    });
+
+    // Rahbar tomonidan TESTSIZ to'g'ridan-to'g'ri xodim qo'shish
+    $("directAddStaffForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const roleId = $("directRoleSelect").value;
+      const meta = ROLE_META[roleId];
+      const name = $("directStaffName").value.trim();
+      const contact = $("directStaffContact").value.trim();
+      const chatId = $("directStaffChatId").value.trim();
+
+      const { error } = await db.from("team_members").upsert({
+        id: roleId,
+        role_title: meta.title,
+        role_desc: meta.desc,
+        member_name: name,
+        member_contact: contact,
+        tg_chat_id: chatId,
+        share_percent: meta.share,
+        sort_order: meta.sort
+      });
+
+      $("directStaffMsg").textContent = error
+        ? "Xatolik: " + error.message
+        : `${name} testsiz "${meta.title}" yo‘nalishiga xodim sifatida qo‘shildi!`;
+      $("directAddStaffForm").reset();
+      loadTeamEditor();
+    });
+
+    // Nomzodlar test natijalari (Rahbar kabinetida)
+    async function loadCandidateResults() {
+      const box = $("candidateResultsBox");
+      if (!box) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(740, ctx.currentTime);
-        gain.gain.setValueAtTime(0.04, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
+        const { data } = await db.from("candidate_tests").select("*").order("created_at", { ascending: false }).limit(30);
+        const list = data || [];
+        box.innerHTML = list.length ? list.map(c => `
+          <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong class="text-white">${esc(c.candidate_name)}</strong>
+              <span class="text-sky-400 ml-2">${esc(c.role_title)}</span>
+              <span class="text-slate-400 ml-2">(${esc(c.candidate_contact)})</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="font-extrabold ${c.passed ? "text-emerald-400" : "text-rose-400"}">${c.score} / ${c.total_questions || 20}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.passed ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
+                ${c.passed ? "Qabul qilindi" : "O‘tolmadi"}
+              </span>
+            </div>
+          </div>
+        `).join("") : `<p class="py-4 text-slate-400">Hozircha test topshirgan nomzodlar yo‘q.</p>`;
       } catch {}
     }
+
+    // Test yechish va 16+ ballda avtomatik xodim qilish funksiyasi
+    function renderQuestionsInto(containerEl, questions, prefix) {
+      containerEl.innerHTML = questions.map((item, idx) => `
+        <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <p class="text-xs font-bold text-white leading-relaxed"><span class="text-sky-400 mr-1">${idx + 1}.</span> ${esc(item.q)}</p>
+          <div class="space-y-1.5">
+            ${item.o.map((opt, optIdx) => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 hover:border-sky-400/40 cursor-pointer text-xs text-slate-200">
+                <input type="radio" name="${prefix}_${idx}" value="${optIdx}" required class="mt-0.5 accent-sky-400">
+                <span>${esc(opt)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function evaluateAndSaveTest(cand, questions, prefix) {
+      let score = 0;
+      questions.forEach((item, idx) => {
+        const sel = document.querySelector(`input[name="${prefix}_${idx}"]:checked`);
+        if (sel && Number(sel.value) === item.a) score += 1;
+      });
+      const passed = score >= 16;
+      const meta = ROLE_META[cand.roleId];
+
+      try {
+        await db.from("candidate_tests").insert({
+          candidate_name: cand.name,
+          candidate_contact: cand.contact,
+          tg_chat_id: "",
+          role_id: cand.roleId,
+          role_title: cand.roleTitle,
+          score,
+          total_questions: questions.length,
+          passed
+        });
+        if (passed) {
+          await db.from("team_members").upsert({
+            id: cand.roleId,
+            role_title: meta.title,
+            role_desc: meta.desc,
+            member_name: cand.name,
+            member_contact: cand.contact,
+            share_percent: meta.share,
+            sort_order: meta.sort
+          });
+          loadTeamEditor();
+        }
+        loadCandidateResults();
+      } catch {}
+
+      return { score, passed };
+    }
+
+    // Admin ichidagi "Xodim bo‘lish" testi
+    let admActiveCand = null;
+    let admActiveQs = [];
+
+    $("admStartBecomeStaffBtn")?.addEventListener("click", () => {
+      const name = $("admTestName").value.trim();
+      const contact = $("admTestContact").value.trim();
+      const roleId = $("admTestRole").value;
+      if (!name || !contact) {
+        $("admTestSetupMsg").textContent = "Ism va aloqa ma’lumotini kiriting.";
+        return;
+      }
+      $("admTestSetupMsg").textContent = "";
+      admActiveCand = { name, contact, roleId, roleTitle: ROLE_META[roleId].title };
+      admActiveQs = QUESTION_BANK[roleId];
+
+      $("adminTestSetup").classList.add("hidden");
+      $("admQuizResultBox").classList.add("hidden");
+      $("admQuizForm").classList.remove("hidden");
+      $("admQuizRoleLabel").textContent = admActiveCand.roleTitle;
+      $("admQuizCandLabel").textContent = `${name} — 20 ta savol`;
+      $("admAnsweredCount").textContent = `0 / 20`;
+
+      renderQuestionsInto($("admQuestionsBox"), admActiveQs, "adm_q");
+      $("admQuestionsBox").querySelectorAll("input[type='radio']").forEach(r => {
+        r.addEventListener("change", () => {
+          const n = new Set(Array.from($("admQuestionsBox").querySelectorAll("input[type='radio']:checked")).map(el => el.name)).size;
+          $("admAnsweredCount").textContent = `${n} / 20`;
+        });
+      });
+    });
+
+    $("admCancelQuizBtn")?.addEventListener("click", () => {
+      $("admQuizForm").classList.add("hidden");
+      $("adminTestSetup").classList.remove("hidden");
+    });
+
+    $("admQuizForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const { score, passed } = await evaluateAndSaveTest(admActiveCand, admActiveQs, "adm_q");
+      $("admQuizForm").classList.add("hidden");
+      const box = $("admQuizResultBox");
+      box.classList.remove("hidden");
+      box.innerHTML = passed
+        ? `<p class="text-lg font-extrabold text-emerald-400">✅ Tabriklaymiz! ${score} / 20 — Xodim bo‘ldi!</p><p class="text-xs text-slate-300">${esc(admActiveCand.name)} "${esc(admActiveCand.roleTitle)}" yo‘nalishiga xodim sifatida qo‘shildi.</p><button type="button" onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">Yangi test</button>`
+        : `<p class="text-lg font-extrabold text-rose-400">❌ Natija: ${score} / 20 — Xodim bo‘la olmadi</p><p class="text-xs text-slate-300">Xodim bo‘lish uchun kamida 16 ta to‘g‘ri javob kerak.</p><button type="button" onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">Qayta urinish</button>`;
+    });
+
+    // Modal "Xodim bo‘lish" tugmasi (headerdagi)
+    let mActiveCand = null;
+    let mActiveQs = [];
+
+    $("openBecomeStaffModalBtn")?.addEventListener("click", () => {
+      $("becomeStaffModal").classList.remove("hidden");
+      $("modalTestSetup").classList.remove("hidden");
+      $("mQuizForm").classList.add("hidden");
+      $("mQuizResult").classList.add("hidden");
+    });
+    $("closeBecomeStaffModal")?.addEventListener("click", () => {
+      $("becomeStaffModal").classList.add("hidden");
+    });
+
+    $("mStartQuizBtn")?.addEventListener("click", () => {
+      const name = $("mTestName").value.trim();
+      const contact = $("mTestContact").value.trim();
+      const roleId = $("mTestRole").value;
+      if (!name || !contact) {
+        $("mTestErr").textContent = "Ism va aloqa ma’lumotini kiriting.";
+        return;
+      }
+      $("mTestErr").textContent = "";
+      mActiveCand = { name, contact, roleId, roleTitle: ROLE_META[roleId].title };
+      mActiveQs = QUESTION_BANK[roleId];
+      $("modalTestSetup").classList.add("hidden");
+      $("mQuizForm").classList.remove("hidden");
+      renderQuestionsInto($("mQuestionsList"), mActiveQs, "m_q");
+    });
+
+    $("mQuizForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const { score, passed } = await evaluateAndSaveTest(mActiveCand, mActiveQs, "m_q");
+      $("mQuizForm").classList.add("hidden");
+      const res = $("mQuizResult");
+      res.classList.remove("hidden");
+      res.innerHTML = passed
+        ? `<p class="text-base font-extrabold text-emerald-400">✅ ${score} / 20 — Xodim bo‘ldingiz!</p><p class="text-xs text-slate-300">${esc(mActiveCand.name)} "${esc(mActiveCand.roleTitle)}" yo‘nalishiga qabul qilindi.</p>`
+        : `<p class="text-base font-extrabold text-rose-400">❌ ${score} / 20 — O‘tolmadingiz</p><p class="text-xs text-slate-300">Kamida 16 ta to‘g‘ri javob talab qilinadi.</p>`;
+    });
+
+    // Kirish hisoboti
+    async function loadTrafficReport() {
+      const sumBox = $("trafficSummaryBox");
+      const listBox = $("recentVisitsBox");
+      if (!sumBox || !listBox) return;
+      try {
+        const { data, error } = await db.from("page_views").select("*").order("created_at", { ascending: false }).limit(500);
+        if (error) {
+          sumBox.innerHTML = `<span class="text-amber-300">Kirishlar jadvali: ${esc(error.message)}</span>`;
+          return;
+        }
+        const rows = data || [];
+        const totalVisits = rows.length;
+        const uniqueVisitors = new Set(rows.map(r => r.visitor_id).filter(Boolean)).size;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayRows = rows.filter(r => String(r.created_at || "").slice(0, 10) === todayStr);
+        const todayUnique = new Set(todayRows.map(r => r.visitor_id).filter(Boolean)).size;
+
+        $("statTotalVisits").textContent = totalVisits;
+        $("statTodayVisits").textContent = todayRows.length;
+
+        latestReportText =
+          `F5 Digital Studio — Kirish Hisoboti:\n` +
+          `• Jami kirishlar: ${totalVisits} ta\n` +
+          `• Noyob tashrifchilar: ${uniqueVisitors} ta\n` +
+          `• Bugungi kirishlar: ${todayRows.length} ta (${todayUnique} ta noyob)`;
+
+        sumBox.innerHTML = `
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div><span class="text-slate-400 block text-xs">Jami kirishlar</span><strong class="text-lg text-white">${totalVisits} ta</strong></div>
+            <div><span class="text-slate-400 block text-xs">Noyob tashrifchilar</span><strong class="text-lg text-sky-400">${uniqueVisitors} ta</strong></div>
+            <div><span class="text-slate-400 block text-xs">Bugungi kirishlar</span><strong class="text-lg text-emerald-400">${todayRows.length} ta (${todayUnique} noyob)</strong></div>
+          </div>
+        `;
+        listBox.innerHTML = rows.slice(0, 15).map(r => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <span class="text-slate-300 font-mono text-[11px]">${esc(r.visitor_id || "visitor")}</span>
+            <span class="text-slate-500">${r.created_at ? new Date(r.created_at).toLocaleString("uz-UZ") : ""}</span>
+          </div>
+        `).join("");
+      } catch {}
+    }
+
+    $("copyTrafficReportBtn")?.addEventListener("click", () => {
+      if (!latestReportText) return;
+      navigator.clipboard?.writeText(latestReportText);
+      pushAdminAlert("Hisobot nusxalandi", "Kirishlar hisoboti buferga olindi.");
+    });
 
     async function checkSession() {
       const { data } = await db.auth.getSession();
@@ -289,40 +720,20 @@
 
     $("logoutBtn").onclick = async () => { await db.auth.signOut(); checkSession(); };
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition");
-        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 text-slate-950 transition";
-        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
-        $(btn.dataset.tab).classList.remove("hidden");
-      };
-    });
-
-    window.copyOrderTemplate = function(code, name, service) {
-      const text = `Assalomu alaykum, ${name}! "${service}" bo‘yicha arizangiz qabul qilindi. Kuzatuv kodingiz: ${code}. Jarayonni saytdan kuzatishingiz mumkin.`;
-      navigator.clipboard?.writeText(text);
-      pushAdminAlert("Javob nusxalandi", `${code} uchun tayyor xabar buferga olindi.`);
-    };
-
-    // Orders, Finance & Gmail Clients
     async function loadOrdersList() {
       const box = $("ordersBox");
       const cBox = $("clientsBox");
       const { data } = await db.from("orders").select("*").order("created_at", { ascending: false });
       const orders = data || [];
-
       let totalSum = 0, paidSum = 0;
       const clientMap = {};
 
       orders.forEach(o => {
         totalSum += Number(o.total_amount || 0);
         paidSum += Number(o.paid_amount || 0);
-
         const key = (o.user_email || "").trim().toLowerCase();
         if (key) {
-          if (!clientMap[key]) {
-            clientMap[key] = { email: key, name: o.name, contact: o.contact, count: 0, paid: 0 };
-          }
+          if (!clientMap[key]) clientMap[key] = { email: key, name: o.name, contact: o.contact, count: 0, paid: 0 };
           clientMap[key].count += 1;
           clientMap[key].paid += Number(o.paid_amount || 0);
         }
@@ -333,52 +744,38 @@
       $("statPaidMoney").textContent = `$${paidSum}`;
 
       const clients = Object.values(clientMap);
-      $("statGmailClients").textContent = clients.length;
-
-      if (!clients.length) {
-        cBox.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha Gmail manzili bilan zakas bergan mijozlar yo‘q.</p>`;
-      } else {
-        cBox.innerHTML = clients.map(cl => `
-          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 tabular-nums">
-            <div>
-              <strong class="text-sm text-white">${esc(cl.name)}</strong>
-              <span class="text-xs text-sky-400 font-semibold ml-2">${esc(cl.email)}</span>
-              <p class="text-xs text-slate-400 mt-0.5">Aloqa: ${esc(cl.contact)} · Zakaslar: <strong class="text-white">${cl.count} ta</strong></p>
-            </div>
-            <div class="text-xs font-bold text-emerald-400">To‘langan: $${cl.paid}</div>
+      cBox.innerHTML = clients.length ? clients.map(cl => `
+        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 tabular-nums">
+          <div>
+            <strong class="text-sm text-white">${esc(cl.name)}</strong>
+            <span class="text-xs text-sky-400 font-semibold ml-2">${esc(cl.email)}</span>
+            <p class="text-xs text-slate-400 mt-0.5">Aloqa: ${esc(cl.contact)} · Zakaslar: <strong class="text-white">${cl.count} ta</strong></p>
           </div>
-        `).join("");
-      }
+          <div class="text-xs font-bold text-emerald-400">To‘langan: $${cl.paid}</div>
+        </div>
+      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha Gmail manzili bilan zakas bergan mijozlar yo‘q.</p>`;
 
-      if (!orders.length) {
-        box.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar yo‘q.</p>`;
-        return;
-      }
-
-      box.innerHTML = orders.map(o => `
+      box.innerHTML = orders.length ? orders.map(o => `
         <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 tabular-nums">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${esc(o.tracking_code || "F5")}</span>
               <strong class="text-sm text-white">${esc(o.name)}</strong>
               <span class="text-xs text-sky-400 font-semibold">${esc(o.contact)}</span>
-              ${o.user_email ? `<span class="text-[11px] text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">${esc(o.user_email)}</span>` : ""}
-              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${o.status === "Yangi" ? "bg-sky-500/20 text-sky-300" : "bg-emerald-500/20 text-emerald-300"}">${esc(o.status)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300">${esc(o.status)}</span>
             </div>
-            <p class="text-xs text-slate-300">Xizmat: <strong>${esc(o.service)}</strong></p>
+            <p class="text-xs text-slate-300">Yo‘nalish: <strong>${esc(o.service)}</strong></p>
             ${o.note ? `<p class="text-xs text-slate-400">${esc(o.note)}</p>` : ""}
           </div>
-
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <input type="number" min="0" placeholder="Narx ($)" value="${Number(o.total_amount || 0)}" data-tot="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" title="Kelishilgan summa ($)">
-            <input type="number" min="0" placeholder="To'landi ($)" value="${Number(o.paid_amount || 0)}" data-paid="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400" title="To'langan summa ($)">
-            <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold transition">Saqlash</button>
-            <button onclick="copyOrderTemplate('${esc(o.tracking_code || "F5")}', '${esc(o.name)}', '${esc(o.service)}')" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500 hover:text-white text-xs font-semibold transition">Matn nusxalash</button>
+            <input type="number" min="0" value="${Number(o.total_amount || 0)}" data-tot="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+            <input type="number" min="0" value="${Number(o.paid_amount || 0)}" data-paid="${esc(o.id)}" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-emerald-400">
+            <button data-save-fin="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Saqlash</button>
             <button data-done="${esc(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">Jarayonda</button>
             <button data-del-ord="${esc(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">✕</button>
           </div>
         </div>
-      `).join("");
+      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha buyurtmalar yo‘q.</p>`;
 
       box.querySelectorAll("[data-save-fin]").forEach(btn => {
         btn.onclick = async () => {
@@ -390,25 +787,14 @@
           loadTeamEditor();
         };
       });
-
       box.querySelectorAll("[data-done]").forEach(b => {
-        b.onclick = async () => {
-          await db.from("orders").update({ status: "Jarayonda" }).eq("id", b.dataset.done);
-          loadOrdersList();
-        };
+        b.onclick = async () => { await db.from("orders").update({ status: "Jarayonda" }).eq("id", b.dataset.done); loadOrdersList(); };
       });
-
       box.querySelectorAll("[data-del-ord]").forEach(b => {
-        b.onclick = async () => {
-          if (!confirm("Buyurtmani o‘chirasizmi?")) return;
-          await db.from("orders").delete().eq("id", b.dataset.delOrd);
-          loadOrdersList();
-          loadTasksList();
-        };
+        b.onclick = async () => { if (confirm("Buyurtmani o‘chirasizmi?")) { await db.from("orders").delete().eq("id", b.dataset.delOrd); loadOrdersList(); loadTasksList(); } };
       });
     }
 
-    // Team & Shares
     let currentTeam = [];
     async function loadTeamEditor() {
       currentTeam = JSON.parse(JSON.stringify(DEFAULT_ROLES));
@@ -421,6 +807,10 @@
         }
       } catch {}
 
+      const rahbar = currentTeam.find(r => r.id === "r1");
+      const rahbarPct = Number(rahbar?.share_percent || 20);
+      $("rahbarShareMoney").textContent = `$${((totalPaidPool * rahbarPct) / 100).toFixed(1)} (${rahbarPct}%)`;
+
       $("teamEditor").innerHTML = currentTeam.map((r, idx) => {
         const pct = Number(r.share_percent || 0);
         const earned = ((totalPaidPool * pct) / 100).toFixed(1);
@@ -430,12 +820,14 @@
               <strong class="text-sm text-sky-400">${esc(r.role_title)}</strong>
               <span class="text-xs font-bold text-emerald-400">Ulush: $${earned}</span>
             </div>
-            <p class="text-xs text-slate-400">${esc(r.role_desc)}</p>
             <div class="grid grid-cols-3 gap-2">
               <input data-tfield="member_name" data-idx="${idx}" value="${esc(r.member_name || "")}" placeholder="Xodim ismi" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-              <input type="number" min="0" max="100" data-tfield="share_percent" data-idx="${idx}" value="${pct}" placeholder="Foiz %" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-400 font-bold">
+              <input type="number" min="0" max="100" data-tfield="share_percent" data-idx="${idx}" value="${pct}" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-400 font-bold">
             </div>
-            <input data-tfield="member_contact" data-idx="${idx}" value="${esc(r.member_contact || "")}" placeholder="Telegram @username yoki tel" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
+            <div class="grid grid-cols-2 gap-2">
+              <input data-tfield="member_contact" data-idx="${idx}" value="${esc(r.member_contact || "")}" placeholder="@username yoki tel" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">
+              <input data-tfield="tg_chat_id" data-idx="${idx}" value="${esc(r.tg_chat_id || "")}" placeholder="Shaxsiy Telegram Chat ID" class="px-3 py-2 rounded-lg bg-slate-900 border border-sky-500/40 text-xs text-sky-300">
+            </div>
           </div>
         `;
       }).join("");
@@ -448,21 +840,21 @@
         currentTeam[i][f] = f === "share_percent" ? Number(el.value || 0) : el.value.trim();
       });
       const { error } = await db.from("team_members").upsert(currentTeam);
-      $("teamMsg").textContent = error ? "Xatolik: " + error.message : "Jamoa va ulushlar saqlandi!";
+      $("teamMsg").textContent = error ? "Xatolik: " + error.message : "Xodimlar va ulushlar saqlandi!";
       loadTeamEditor();
     };
 
-    // Tasks
     async function loadTasksList() {
-      const box = $("tasksBox");
       const { data } = await db.from("tasks").select("*").order("created_at", { ascending: false });
-      const list = data || [];
-      $("statTasks").textContent = list.filter(x => x.status !== "Bajarildi").length;
-      if (!list.length) {
-        box.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha vazifalar yo‘q.</p>`;
-        return;
-      }
-      box.innerHTML = list.map(t => `
+      allTasksCache = data || [];
+      renderTasksFiltered();
+    }
+
+    function renderTasksFiltered() {
+      const box = $("tasksBox");
+      const roleFilter = $("roleFilterSelect")?.value || "";
+      const list = allTasksCache.filter(t => !roleFilter || t.role_title === roleFilter);
+      box.innerHTML = list.length ? list.map(t => `
         <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 mr-2">${esc(t.role_title)}</span>
@@ -475,7 +867,8 @@
             <option value="Bajarildi" ${t.status === "Bajarildi" ? "selected" : ""}>Bajarildi</option>
           </select>
         </div>
-      `).join("");
+      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha vazifalar yo‘q.</p>`;
+
       box.querySelectorAll("[data-task-status]").forEach(sel => {
         sel.onchange = async () => {
           await db.from("tasks").update({ status: sel.value }).eq("id", sel.dataset.taskStatus);
@@ -483,17 +876,13 @@
         };
       });
     }
+    $("roleFilterSelect")?.addEventListener("change", renderTasksFiltered);
 
-    // Reviews
     async function loadReviewsList() {
       const box = $("reviewsBox");
       const { data } = await db.from("reviews").select("*").order("created_at", { ascending: false });
       const list = data || [];
-      if (!list.length) {
-        box.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Hozircha yangi sharhlar yo‘q.</p>`;
-        return;
-      }
-      box.innerHTML = list.map(r => `
+      box.innerHTML = list.length ? list.map(r => `
         <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <strong class="text-sm text-white">${esc(r.client_name)}</strong>
@@ -507,22 +896,15 @@
             <button data-del-rev="${esc(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
           </div>
         </div>
-      `).join("");
+      `).join("") : `<p class="py-6 text-center text-xs text-slate-400">Hozircha yangi sharhlar yo‘q.</p>`;
       box.querySelectorAll("[data-app-rev]").forEach(b => {
-        b.onclick = async () => {
-          await db.from("reviews").update({ approved: true }).eq("id", b.dataset.appRev);
-          loadReviewsList();
-        };
+        b.onclick = async () => { await db.from("reviews").update({ approved: true }).eq("id", b.dataset.appRev); loadReviewsList(); };
       });
       box.querySelectorAll("[data-del-rev]").forEach(b => {
-        b.onclick = async () => {
-          await db.from("reviews").delete().eq("id", b.dataset.delRev);
-          loadReviewsList();
-        };
+        b.onclick = async () => { await db.from("reviews").delete().eq("id", b.dataset.delRev); loadReviewsList(); };
       });
     }
 
-    // Projects (Yuklash + Tahrirlash + O'chirish)
     window.startEditProject = function(id) {
       const p = adminProjectsCache.find(item => String(item.id) === String(id));
       if (!p) return;
@@ -531,7 +913,9 @@
       $("tech").value = p.tech || "";
       $("description").value = p.description || "";
       $("url").value = p.url || "";
+      $("salePrice").value = p.sale_price || "";
       $("published").checked = !!p.published;
+      $("isForSale").checked = !!p.is_for_sale;
       $("formTitle").textContent = "Loyihani tahrirlash";
       $("saveBtn").textContent = "O‘zgarishlarni saqlash";
       $("cancelBtn").classList.remove("hidden");
@@ -541,8 +925,8 @@
     $("cancelBtn").onclick = () => {
       $("projectForm").reset();
       $("editId").value = "";
-      $("formTitle").textContent = "Yangi loyiha yuklash";
-      $("saveBtn").textContent = "Loyihani yuklash";
+      $("formTitle").textContent = "Yangi loyiha yuklash yoki sotuvga chiqarish";
+      $("saveBtn").textContent = "Loyihani saqlash";
       $("cancelBtn").classList.add("hidden");
       $("formMsg").textContent = "";
     };
@@ -550,7 +934,7 @@
     $("projectForm").addEventListener("submit", async e => {
       e.preventDefault();
       $("saveBtn").disabled = true;
-      $("formMsg").textContent = "Bulutga yuklanmoqda…";
+      $("formMsg").textContent = "Bulutga saqlanmoqda…";
       try {
         let imageUrl = null;
         const file = $("image").files[0];
@@ -568,12 +952,14 @@
           description: $("description").value.trim(),
           tech: $("tech").value.trim(),
           url: $("url").value.trim() || null,
-          published: $("published").checked
+          sale_price: $("salePrice").value.trim(),
+          published: $("published").checked,
+          is_for_sale: $("isForSale").checked
         };
         if (imageUrl) payload.image_url = imageUrl;
         const res = editId ? await db.from("projects").update(payload).eq("id", id) : await db.from("projects").insert({ ...payload, id });
         if (res.error) throw res.error;
-        $("formMsg").textContent = editId ? "Loyiha yangilandi!" : "Loyiha muvaffaqiyatli yuklandi!";
+        $("formMsg").textContent = editId ? "Loyiha yangilandi!" : "Loyiha saqlandi va saytga chiqarildi!";
         $("cancelBtn").click();
         loadProjectsList();
       } catch (err) {
@@ -587,57 +973,27 @@
       const box = $("listBox");
       const { data } = await db.from("projects").select("*").order("created_at", { ascending: false });
       adminProjectsCache = data || [];
-      if (!adminProjectsCache.length) {
-        box.innerHTML = `<p class="py-4 text-xs text-slate-400">Hozircha loyiha yuklanmagan.</p>`;
-        return;
-      }
-      box.innerHTML = adminProjectsCache.map(p => `
+      box.innerHTML = adminProjectsCache.length ? adminProjectsCache.map(p => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" class="w-14 h-10 rounded-lg object-cover bg-slate-800">` : ""}
             <div>
               <strong class="text-sm text-white">${esc(p.title)}</strong>
+              ${p.is_for_sale ? `<span class="ml-2 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Sotuvda ${esc(p.sale_price || "")}</span>` : ""}
               <span class="text-xs text-slate-400 ml-2">${esc(p.tech || "")}</span>
             </div>
           </div>
           <div class="flex gap-2">
-            <button onclick="startEditProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-400 hover:text-slate-950 text-xs font-semibold transition">Tahrirlash</button>
+            <button onclick="startEditProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-semibold">Tahrirlash</button>
             <button data-del-p="${esc(p.id)}" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs">O‘chirish</button>
           </div>
         </div>
-      `).join("");
+      `).join("") : `<p class="py-4 text-xs text-slate-400">Hozircha loyiha yuklanmagan.</p>`;
       box.querySelectorAll("[data-del-p]").forEach(b => {
         b.onclick = async () => { await db.from("projects").delete().eq("id", b.dataset.delP); loadProjectsList(); };
       });
     }
 
-    // Plans
-    let currentPlans = [];
-    async function loadPlansEditor() {
-      currentPlans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
-      try {
-        const { data } = await db.from("plans").select("*").order("sort_order", { ascending: true });
-        if (data && data.length) currentPlans = data;
-      } catch {}
-      $("plansEditor").innerHTML = currentPlans.map((pl, idx) => `
-        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-          <input data-pfield="name" data-idx="${idx}" value="${esc(pl.name)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-bold text-white">
-          <input data-pfield="price" data-idx="${idx}" value="${esc(pl.price)}" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-sky-400">
-          <textarea data-pfield="features" data-idx="${idx}" rows="3" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300">${esc((pl.features || []).join("\n"))}</textarea>
-        </div>
-      `).join("");
-    }
-    $("savePlansBtn").onclick = async () => {
-      document.querySelectorAll("[data-pfield]").forEach(el => {
-        const i = Number(el.dataset.idx);
-        const f = el.dataset.pfield;
-        currentPlans[i][f] = f === "features" ? el.value.split("\n").map(s => s.trim()).filter(Boolean) : el.value.trim();
-      });
-      await db.from("plans").upsert(currentPlans);
-      $("plansMsg").textContent = "Tariflar saqlandi!";
-    };
-
-    // Telegram Settings
     async function loadSettings() {
       const { data } = await db.from("studio_settings").select("*").eq("id", "main").maybeSingle();
       if (data) {
@@ -656,33 +1012,30 @@
 
     function initRealtimeAdmin() {
       db.channel("f5-admin-live")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "page_views" }, () => loadTrafficReport())
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
           loadOrdersList();
-          pushAdminAlert("Yangi buyurtma tushdi!", `${payload.new?.name || "Mijoz"} (${payload.new?.tracking_code || ""}) — ${payload.new?.service || ""}`);
+          pushAdminAlert("Yangi zakas tushdi!", `${payload.new?.name || "Mijoz"} (${payload.new?.tracking_code || ""}) — ${payload.new?.service || ""}`);
         })
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
-          loadOrdersList();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
-          loadTasksList();
-        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => loadOrdersList())
+        .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => loadTasksList())
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, payload => {
           loadReviewsList();
           pushAdminAlert("Yangi sharh keldi", `${payload.new?.client_name || "Mijoz"} fikr qoldirdi.`);
         })
-        .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => {
-          loadProjectsList();
-        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => loadProjectsList())
+        .on("postgres_changes", { event: "*", schema: "public", table: "candidate_tests" }, () => loadCandidateResults())
         .subscribe();
     }
 
     async function refreshAll() {
+      await loadTrafficReport();
       await loadOrdersList();
-      loadTasksList();
       loadTeamEditor();
+      loadCandidateResults();
+      loadTasksList();
       loadProjectsList();
       loadReviewsList();
-      loadPlansEditor();
       loadSettings();
     }
 
